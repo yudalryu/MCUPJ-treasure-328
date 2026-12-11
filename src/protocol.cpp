@@ -132,7 +132,10 @@ void poll() {
     switch (rxStep) {
       case WAIT_STX:
         // STX가 오기 전까지 들어오는 바이트는 잡음으로 보고 무시
-        if (b == STX) rxStep = WAIT_CMD;
+        if (b == STX) {
+          rxCmd = 0;            // CMD 전에 끊기면 타임아웃 NAK에 이전 패킷의 CMD가 아니라 0x00이 들어가게
+          rxStep = WAIT_CMD;
+        }
         break;
 
       case WAIT_CMD:
