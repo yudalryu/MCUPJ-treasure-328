@@ -42,7 +42,7 @@ Arduino UNO 보드 가운데에 있는 검은 칩 **ATmega328P**가 이 게임�
 |---|---|---|
 | D0, D1 | USB UART | |
 | D2 | SW1 시작/리셋 → GND | INT0, 내부 풀업 |
-| D3 | SW2 해제 버튼 → GND | INT1, 내부 풀업 |
+| D3 | SW2 자리 확정 버튼 → GND | INT1, 내부 풀업 |
 | D4 | 수동 부저 (+) | Timer2 CTC ISR |
 | D5 | TB6612 PWMA | Timer0 PWM |
 | D6 | NeoPixel DIN | |
