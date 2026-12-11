@@ -1,5 +1,5 @@
 """
-HEIST 점검용 명령줄 도구 (대시보드 완성 전 배선·프로토콜 확인용)
+TREASURE 328 점검용 명령줄 도구 (대시보드 완성 전 배선·프로토콜 확인용)
 
 설치:  pip install pyserial
 실행:  python tools/heist_cli.py COM4        (macOS: /dev/cu.usbmodem…)

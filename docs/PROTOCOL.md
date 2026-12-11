@@ -1,4 +1,4 @@
-# HEIST UART 프로토콜 명세서
+# TREASURE 328 UART 프로토콜 명세서
 
 ## 1. 통신 설정
 
