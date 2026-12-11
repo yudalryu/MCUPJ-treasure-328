@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#455a64"/></marker></defs>
+<rect width="1500" height="900" fill="#ffffff"/>
+<text x="40" y="40" font-family="Noto Sans CJK KR" font-size="28" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">TREASURE 328 블록 다이어그램</text>
+<text x="40" y="74" font-family="Noto Sans CJK KR" font-size="15" font-weight="400" fill="#555" text-anchor="start" dominant-baseline="central">도둑(보드 앞)은 입력 장치로 금고를 털고, 경비원(PC)은 UART 명령으로 방해한다</text>
+<rect x="40" y="110" width="260" height="56" rx="10" fill="#fce4ec" stroke="#ad1457" stroke-width="1.6"/>
+<text x="170.0" y="128.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#880e4f" text-anchor="middle" dominant-baseline="central">도둑 (플레이어 1)</text>
+<text x="170.0" y="151.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#880e4f" text-anchor="middle" dominant-baseline="central">보드 앞에서 조작</text>
+<text x="40" y="200" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#2e7d32" text-anchor="start" dominant-baseline="central">입력 장치</text>
+<rect x="40" y="220" width="260" height="66" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="170.0" y="243.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#1b5e20" text-anchor="middle" dominant-baseline="central">스위치 SW1·SW2</text>
+<text x="170.0" y="266.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#1b5e20" text-anchor="middle" dominant-baseline="central">INT0 / INT1 외부 인터럽트</text>
+<line x1="300" y1="253" x2="420" y2="253" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
+<rect x="40" y="306" width="260" height="66" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="170.0" y="329.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#1b5e20" text-anchor="middle" dominant-baseline="central">가변저항</text>
+<text x="170.0" y="352.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#1b5e20" text-anchor="middle" dominant-baseline="central">ADC A0 · 금고 다이얼</text>
+<line x1="300" y1="339" x2="420" y2="339" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
+<rect x="40" y="392" width="260" height="66" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="170.0" y="415.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#1b5e20" text-anchor="middle" dominant-baseline="central">조도센서 + LED</text>
+<text x="170.0" y="438.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#1b5e20" text-anchor="middle" dominant-baseline="central">ADC A1 · 광신호 해킹</text>
+<line x1="300" y1="425" x2="420" y2="425" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
+<rect x="40" y="478" width="260" height="66" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="170.0" y="501.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#1b5e20" text-anchor="middle" dominant-baseline="central">초음파 HC-SR04</text>
+<text x="170.0" y="524.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#1b5e20" text-anchor="middle" dominant-baseline="central">D10/D11 · 손 높이</text>
+<line x1="300" y1="511" x2="420" y2="511" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
+<rect x="40" y="564" width="260" height="66" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="170.0" y="587.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#1b5e20" text-anchor="middle" dominant-baseline="central">온습도 DHT22</text>
+<text x="170.0" y="610.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#1b5e20" text-anchor="middle" dominant-baseline="central">D12 · 입김 힌트</text>
+<line x1="300" y1="597" x2="420" y2="597" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
+<line x1="260" y1="166" x2="260" y2="212" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
+<rect x="420" y="200" width="560" height="450" rx="14" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.2"/>
+<text x="700" y="228" font-family="Noto Sans CJK KR" font-size="19" font-weight="700" fill="#0d47a1" text-anchor="middle" dominant-baseline="central">Arduino UNO (ATmega328P)</text>
+<rect x="445" y="260" width="250" height="120" rx="10" fill="#ffffff" stroke="#64b5f6" stroke-width="1.6"/>
+<text x="570.0" y="310.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#0d47a1" text-anchor="middle" dominant-baseline="central">하드웨어 계층 hw.cpp</text>
+<text x="570.0" y="333.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#0d47a1" text-anchor="middle" dominant-baseline="central">센서 주기 샘플링 · ISR</text>
+<rect x="705" y="260" width="250" height="120" rx="10" fill="#ffffff" stroke="#64b5f6" stroke-width="1.6"/>
+<text x="830.0" y="310.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#0d47a1" text-anchor="middle" dominant-baseline="central">게임 FSM game.cpp</text>
+<text x="830.0" y="333.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#0d47a1" text-anchor="middle" dominant-baseline="central">대기→보정→1·2·3단계→결과</text>
+<rect x="445" y="400" width="250" height="110" rx="10" fill="#ffffff" stroke="#64b5f6" stroke-width="1.6"/>
+<text x="570.0" y="445.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#0d47a1" text-anchor="middle" dominant-baseline="central">타이머·PWM</text>
+<text x="570.0" y="468.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#0d47a1" text-anchor="middle" dominant-baseline="central">Timer0 모터 · Timer1 서보 · Timer2 부저</text>
+<rect x="705" y="400" width="250" height="110" rx="10" fill="#ffffff" stroke="#64b5f6" stroke-width="1.6"/>
+<text x="830.0" y="445.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#0d47a1" text-anchor="middle" dominant-baseline="central">프로토콜 protocol.cpp</text>
+<text x="830.0" y="468.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#0d47a1" text-anchor="middle" dominant-baseline="central">LEN 기반 수신 · ACK/NAK · 이벤트</text>
+<text x="700" y="545" font-family="Noto Sans CJK KR" font-size="13" font-weight="500" fill="#0d47a1" text-anchor="middle" dominant-baseline="central">loop(): 수신 처리 → 센서 갱신 → 게임 진행 → 이벤트 송신 → 센서 스트림</text>
+<text x="700" y="570" font-family="Noto Sans CJK KR" font-size="13" font-weight="500" fill="#0d47a1" text-anchor="middle" dominant-baseline="central">delay() 없는 비차단 구조, ISR은 플래그만 세우고 loop에서 처리</text>
+<text x="1230" y="200" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#6a1b9a" text-anchor="middle" dominant-baseline="central">출력 · 구동 장치</text>
+<rect x="1100" y="220" width="260" height="60" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.6"/>
+<text x="1230.0" y="240.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#4a148c" text-anchor="middle" dominant-baseline="central">NeoPixel 링 16</text>
+<text x="1230.0" y="263.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#4a148c" text-anchor="middle" dominant-baseline="central">D6 · 비밀번호·게이지·연출</text>
+<line x1="980" y1="250" x2="1098" y2="250" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
+<rect x="1100" y="296" width="260" height="60" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.6"/>
+<text x="1230.0" y="316.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#4a148c" text-anchor="middle" dominant-baseline="central">수동 부저</text>
+<text x="1230.0" y="339.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#4a148c" text-anchor="middle" dominant-baseline="central">D4 · Timer2 ISR 효과음</text>
+<line x1="980" y1="326" x2="1098" y2="326" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
+<rect x="1100" y="372" width="260" height="60" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.6"/>
+<text x="1230.0" y="392.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#4a148c" text-anchor="middle" dominant-baseline="central">SG90 서보</text>
+<text x="1230.0" y="415.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#4a148c" text-anchor="middle" dominant-baseline="central">D9 · PWM · 금고 걸쇠</text>
+<line x1="980" y1="402" x2="1098" y2="402" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
+<rect x="1100" y="448" width="260" height="60" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.6"/>
+<text x="1230.0" y="468.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#4a148c" text-anchor="middle" dominant-baseline="central">TB6612 + DC모터</text>
+<text x="1230.0" y="491.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#4a148c" text-anchor="middle" dominant-baseline="central">D5 PWM · 황금 병아리 턴테이블</text>
+<line x1="980" y1="478" x2="1098" y2="478" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
+<rect x="1100" y="524" width="260" height="60" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.6"/>
+<text x="1230.0" y="544.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#4a148c" text-anchor="middle" dominant-baseline="central">릴레이 → 경광등</text>
+<text x="1230.0" y="567.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#4a148c" text-anchor="middle" dominant-baseline="central">A3 · 검거 시 점등</text>
+<line x1="980" y1="554" x2="1098" y2="554" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
+<rect x="1100" y="600" width="260" height="60" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.6"/>
+<text x="1230.0" y="620.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#4a148c" text-anchor="middle" dominant-baseline="central">LED</text>
+<text x="1230.0" y="643.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#4a148c" text-anchor="middle" dominant-baseline="central">A2 광신호 · D13 상태</text>
+<line x1="980" y1="630" x2="1098" y2="630" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
+<rect x="520" y="730" width="360" height="96" rx="10" fill="#fff3e0" stroke="#e65100" stroke-width="1.6"/>
+<text x="700.0" y="768.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#bf360c" text-anchor="middle" dominant-baseline="central">PC 대시보드 (경비원, 플레이어 2)</text>
+<text x="700.0" y="791.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#bf360c" text-anchor="middle" dominant-baseline="central">CCTV 센서값 · 순찰 / 비번 변경 / 암흑 · 난이도</text>
+<line x1="700" y1="652" x2="700" y2="728" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" marker-start='url(#a)'/>
+<text x="712" y="690" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#bf360c" text-anchor="start" dominant-baseline="central">UART  19200 bps · 8E1  (USB)</text>
+<text x="712" y="710" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#bf360c" text-anchor="start" dominant-baseline="central">명령 ↓   응답·이벤트·센서 스트림 ↑</text>
+<rect x="1040" y="730" width="420" height="96" rx="10" fill="#efebe9" stroke="#5d4037" stroke-width="1.6"/>
+<text x="1250.0" y="768.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#3e2723" text-anchor="middle" dominant-baseline="central">전원</text>
+<text x="1250.0" y="791.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#3e2723" text-anchor="middle" dominant-baseline="central">USB 5V: UNO·센서  /  5V 3A 어댑터: 서보·모터·릴레이 부하·링  (GND 공통)</text>
+<rect x="40" y="730" width="260" height="96" rx="10" fill="#eceff1" stroke="#546e7a" stroke-width="1.6"/>
+<text x="170.0" y="768.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#37474f" text-anchor="middle" dominant-baseline="central">점검 도구 heist_cli.py</text>
+<text x="170.0" y="791.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#37474f" text-anchor="middle" dominant-baseline="central">배선 점검 · 오류 패킷 실험</text>
+<line x1="300" y1="778" x2="518" y2="778" stroke="#455a64" stroke-width="2" stroke-dasharray='6 5' marker-end="url(#a)" />
+</svg>

@@ -1,0 +1,368 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1344" viewBox="0 0 1720 1344"><rect width="1720" height="1344" fill="#fff"/>
+
+<rect x="560" y="215" width="240" height="470" fill="#fff" stroke="#000" stroke-width="2.2"/>
+<circle cx="668.0" cy="243" r="10" fill="none" stroke="#000" stroke-width="1.6"/>
+<circle cx="692.0" cy="243" r="10" fill="none" stroke="#000" stroke-width="1.6"/>
+<line x1="663.0" y1="243" x2="673.0" y2="243" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<line x1="687.0" y1="243" x2="697.0" y2="243" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<line x1="692.0" y1="238" x2="692.0" y2="248" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="680.0" y="267" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central" fill="#000">ARDUINO</text>
+<text x="680.0" y="283" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="middle" dominant-baseline="central" fill="#000">UNO r3</text>
+<line x1="800" y1="255" x2="816" y2="255" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="255" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">AREF</text>
+<line x1="800" y1="281" x2="816" y2="281" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="281" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">GND</text>
+<line x1="800" y1="307" x2="816" y2="307" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="307" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">D13</text>
+<line x1="800" y1="333" x2="816" y2="333" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="333" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">D12</text>
+<line x1="800" y1="359" x2="816" y2="359" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="359" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">PWM D11</text>
+<line x1="800" y1="385" x2="816" y2="385" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="385" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">PWM D10</text>
+<line x1="800" y1="411" x2="816" y2="411" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="411" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">PWM D9</text>
+<line x1="800" y1="437" x2="816" y2="437" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="437" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">D8</text>
+<line x1="800" y1="489" x2="816" y2="489" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="489" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">D7</text>
+<line x1="800" y1="515" x2="816" y2="515" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="515" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">PWM D6</text>
+<line x1="800" y1="541" x2="816" y2="541" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="541" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">PWM D5</text>
+<line x1="800" y1="567" x2="816" y2="567" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="567" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">D4</text>
+<line x1="800" y1="593" x2="816" y2="593" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="593" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">PWM D3</text>
+<line x1="800" y1="619" x2="816" y2="619" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="619" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">D2</text>
+<line x1="800" y1="645" x2="816" y2="645" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="645" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">TX D1</text>
+<line x1="800" y1="671" x2="816" y2="671" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="794" y="671" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">RX D0</text>
+<line x1="544" y1="307" x2="560" y2="307" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="566" y="307" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">IOREF</text>
+<line x1="544" y1="333" x2="560" y2="333" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="566" y="333" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">RESET</text>
+<line x1="544" y1="359" x2="560" y2="359" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="566" y="359" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">3.3V</text>
+<line x1="544" y1="385" x2="560" y2="385" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="566" y="385" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">5V</text>
+<line x1="544" y1="411" x2="560" y2="411" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="566" y="411" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">GND</text>
+<line x1="544" y1="437" x2="560" y2="437" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="566" y="437" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">GND</text>
+<line x1="544" y1="463" x2="560" y2="463" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="566" y="463" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">Vin</text>
+<line x1="544" y1="515" x2="560" y2="515" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="566" y="515" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">A0</text>
+<line x1="544" y1="541" x2="560" y2="541" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="566" y="541" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">A1</text>
+<line x1="544" y1="567" x2="560" y2="567" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="566" y="567" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">A2</text>
+<line x1="544" y1="593" x2="560" y2="593" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="566" y="593" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">A3</text>
+<line x1="544" y1="619" x2="560" y2="619" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="566" y="619" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">A4</text>
+<line x1="544" y1="645" x2="560" y2="645" stroke="#000" stroke-width="2" stroke-linecap="square"/>
+<text x="566" y="645" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">A5</text>
+<line x1="504" y1="385" x2="544" y2="385" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="504" y1="385" x2="544" y2="385" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="498" y="385" font-family="Noto Sans CJK KR" font-size="13" font-weight="700" text-anchor="end" dominant-baseline="central" fill="#000">+5V (USB)</text>
+<line x1="544" y1="411" x2="530" y2="411" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="544" y1="437" x2="530" y2="437" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="530" y1="411" x2="530" y2="441" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<circle cx="530" cy="437" r="3.6" fill="#000"/>
+<line x1="530" y1="441" x2="530" y2="451" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="519" y1="451" x2="541" y2="451" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="523" y1="456" x2="537" y2="456" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="527" y1="461" x2="533" y2="461" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="1150,150 1167.0,150 1170.0,144 1176.0,156 1182.0,144 1188.0,156 1194.0,144 1200.0,156 1203.0,150 1220,150" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1185.0" y="134" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="middle" dominant-baseline="central" fill="#000">220Ω</text>
+<polyline points="1226,141 1244,150 1226,159 1226,141" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="1244" y1="141" x2="1244" y2="159" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1220" y1="150" x2="1226" y2="150" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1244" y1="150" x2="1252" y2="150" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1232" y1="138" x2="1239" y2="130" stroke="#000" stroke-width="1.2" stroke-linecap="square"/>
+<polyline points="1239,130 1234,132 1238,135" fill="none" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>
+<line x1="1239" y1="138" x2="1246" y2="130" stroke="#000" stroke-width="1.2" stroke-linecap="square"/>
+<polyline points="1246,130 1241,132 1245,135" fill="none" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>
+<line x1="1252" y1="150" x2="1280" y2="150" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1280" y1="150" x2="1280" y2="160" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1269" y1="160" x2="1291" y2="160" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1273" y1="165" x2="1287" y2="165" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1277" y1="170" x2="1283" y2="170" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1320" y="150" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#000">상태 LED</text>
+<rect x="1190" y="246" width="130" height="100" fill="#fff" stroke="#000" stroke-width="1.8"/>
+<text x="1255" y="262" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">DHT22</text>
+<text x="1198" y="290" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">DATA</text>
+<line x1="1150" y1="290" x2="1190" y2="290" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1312" y="290" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">VCC</text>
+<line x1="1320" y1="290" x2="1360" y2="290" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1360" y1="290" x2="1360" y2="278" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="1354,278 1360,268 1366,278 1354,278" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1360" y="258" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+5V</text>
+<text x="1312" y="326" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">GND</text>
+<line x1="1320" y1="326" x2="1390" y2="326" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1390" y1="326" x2="1390" y2="336" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1379" y1="336" x2="1401" y2="336" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1383" y1="341" x2="1397" y2="341" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1387" y1="346" x2="1393" y2="346" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="1170,220 1170,237.0 1164,240.0 1176,246.0 1164,252.0 1176,258.0 1164,264.0 1176,270.0 1170,273.0 1170,290" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="1170" cy="290" r="3.6" fill="#000"/>
+<line x1="1170" y1="220" x2="1170" y2="208" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="1164,208 1170,198 1176,208 1164,208" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1170" y="188" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+5V</text>
+<text x="1148" y="254" font-family="Noto Sans CJK KR" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">10kΩ</text>
+<text x="1420" y="296" font-family="Noto Sans CJK KR" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#444">맨 센서(4핀)일 때만 10kΩ 풀업</text>
+<rect x="1190" y="368" width="140" height="110" fill="#fff" stroke="#000" stroke-width="1.8"/>
+<text x="1260" y="384" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">HC-SR04</text>
+<text x="1198" y="414" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">Echo</text>
+<line x1="1150" y1="414" x2="1190" y2="414" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1198" y="444" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">Trig</text>
+<line x1="1150" y1="444" x2="1190" y2="444" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1322" y="414" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">VCC</text>
+<line x1="1330" y1="414" x2="1370" y2="414" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1370" y1="414" x2="1370" y2="402" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="1364,402 1370,392 1376,402 1364,402" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1370" y="382" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+5V</text>
+<text x="1322" y="454" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">GND</text>
+<line x1="1330" y1="454" x2="1400" y2="454" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1400" y1="454" x2="1400" y2="464" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1389" y1="464" x2="1411" y2="464" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1393" y1="469" x2="1407" y2="469" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1397" y1="474" x2="1403" y2="474" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1440" y="428" font-family="Noto Sans CJK KR" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#444">초음파 (3단계 손 높이)</text>
+<rect x="1190" y="500" width="130" height="100" fill="#fff" stroke="#000" stroke-width="1.8"/>
+<text x="1255" y="516" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">SG90 서보</text>
+<text x="1198" y="550" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">신호(주황)</text>
+<line x1="1150" y1="550" x2="1190" y2="550" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1312" y="546" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">+ (빨강)</text>
+<line x1="1320" y1="546" x2="1440" y2="546" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1440" y1="546" x2="1440" y2="534" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="1434,534 1440,524 1446,534 1434,534" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1440" y="514" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+5V EXT</text>
+<text x="1312" y="582" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">− (갈색)</text>
+<line x1="1320" y1="582" x2="1480" y2="582" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1480" y1="582" x2="1480" y2="592" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1469" y1="592" x2="1491" y2="592" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1473" y1="597" x2="1487" y2="597" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1477" y1="602" x2="1483" y2="602" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<circle cx="1390" cy="546" r="3.6" fill="#000"/>
+<circle cx="1390" cy="582" r="3.6" fill="#000"/>
+<line x1="1390" y1="546" x2="1390" y2="560.0" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1379" y1="560.0" x2="1401" y2="560.0" stroke="#000" stroke-width="2.2" stroke-linecap="square"/>
+<path d="M1379,572.0 Q1390,566.0 1401,572.0" fill="none" stroke="#000" stroke-width="2.2"/>
+<line x1="1390" y1="569.0" x2="1390" y2="582" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1375" y="552.0" font-family="Noto Sans CJK KR" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+</text>
+<text x="1406" y="564.0" font-family="Noto Sans CJK KR" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000"></text>
+<text x="1405" y="564" font-family="Noto Sans CJK KR" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">470µF</text>
+<rect x="1190" y="622" width="150" height="210" fill="#fff" stroke="#000" stroke-width="1.8"/>
+<text x="1265.0" y="638" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">TB6612FNG</text>
+<text x="1198" y="668" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">AIN2</text>
+<line x1="1150" y1="668" x2="1190" y2="668" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1198" y="698" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">AIN1</text>
+<line x1="1150" y1="698" x2="1190" y2="698" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1198" y="728" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">PWMA</text>
+<line x1="1150" y1="728" x2="1190" y2="728" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1198" y="758" font-family="Noto Sans CJK KR" font-size="11" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#666">BIN1·BIN2·PWMB</text>
+<text x="1198" y="774" font-family="Noto Sans CJK KR" font-size="11" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#666">(사용 안 함)</text>
+<text x="1332" y="662" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">VM</text>
+<line x1="1340" y1="662" x2="1460" y2="662" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1460" y1="662" x2="1460" y2="650" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="1454,650 1460,640 1466,650 1454,650" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1460" y="630" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+5V EXT</text>
+<circle cx="1420" cy="662" r="3.6" fill="#000"/>
+<line x1="1420" y1="662" x2="1420" y2="684.0" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1409" y1="684.0" x2="1431" y2="684.0" stroke="#000" stroke-width="2.2" stroke-linecap="square"/>
+<path d="M1409,696.0 Q1420,690.0 1431,696.0" fill="none" stroke="#000" stroke-width="2.2"/>
+<line x1="1420" y1="693.0" x2="1420" y2="714" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1405" y="676.0" font-family="Noto Sans CJK KR" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+</text>
+<text x="1436" y="688.0" font-family="Noto Sans CJK KR" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000"></text>
+<text x="1432" y="694" font-family="Noto Sans CJK KR" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">470µF</text>
+<line x1="1420" y1="714" x2="1420" y2="714" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1420" y1="714" x2="1420" y2="724" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1409" y1="724" x2="1431" y2="724" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1413" y1="729" x2="1427" y2="729" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1417" y1="734" x2="1423" y2="734" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1332" y="732" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">VCC</text>
+<line x1="1340" y1="732" x2="1370" y2="732" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1370" y1="732" x2="1370" y2="720" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="1364,720 1370,710 1376,720 1364,720" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1370" y="700" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+5V</text>
+<text x="1332" y="758" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">STBY</text>
+<line x1="1340" y1="758" x2="1370" y2="758" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1370" y1="758" x2="1370" y2="732" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<circle cx="1370" cy="732" r="3.6" fill="#000"/>
+<text x="1332" y="816" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">GND</text>
+<line x1="1340" y1="816" x2="1370" y2="816" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1370" y1="816" x2="1370" y2="826" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1359" y1="826" x2="1381" y2="826" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1363" y1="831" x2="1377" y2="831" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1367" y1="836" x2="1373" y2="836" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1332" y="782" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">AO1</text>
+<text x="1332" y="798" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">AO2</text>
+<line x1="1340" y1="782" x2="1470" y2="782" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1340" y1="798" x2="1470" y2="798" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1470" y1="782" x2="1470" y2="784" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1470" y1="798" x2="1470" y2="796" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<circle cx="1490" cy="790" r="20" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="1490" y="790" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">M</text>
+<line x1="1470" y1="784" x2="1471" y2="784" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1518" y="790" font-family="Noto Sans CJK KR" font-size="12" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#444">DC 기어드모터 (황금 병아리 턴테이블)</text>
+<rect x="1240" y="854" width="140" height="96" fill="#fff" stroke="#000" stroke-width="1.8"/>
+<text x="1310" y="870" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">NeoPixel 링 16</text>
+<polyline points="1150,904 1177.0,904 1180.0,898 1186.0,910 1192.0,898 1198.0,910 1204.0,898 1210.0,910 1213.0,904 1240,904" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1195.0" y="888" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="middle" dominant-baseline="central" fill="#000">220Ω</text>
+<text x="1248" y="904" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">DIN</text>
+<text x="1372" y="896" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">5V</text>
+<line x1="1380" y1="896" x2="1420" y2="896" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1420" y1="896" x2="1420" y2="884" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="1414,884 1420,874 1426,884 1414,884" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1420" y="864" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+5V EXT</text>
+<text x="1372" y="930" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">GND</text>
+<line x1="1380" y1="930" x2="1450" y2="930" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1450" y1="930" x2="1450" y2="940" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1439" y1="940" x2="1461" y2="940" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1443" y1="945" x2="1457" y2="945" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1447" y1="950" x2="1453" y2="950" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1150" y1="1000" x2="1180" y2="1000" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<circle cx="1198" cy="1000" r="18" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="1198" y="1000" font-family="Noto Sans CJK KR" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">BZ</text>
+<text x="1180" y="976" font-family="Noto Sans CJK KR" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+</text>
+<line x1="1216" y1="1000" x2="1246" y2="1000" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1246" y1="1000" x2="1246" y2="1010" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1235" y1="1010" x2="1257" y2="1010" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1239" y1="1015" x2="1253" y2="1015" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1243" y1="1020" x2="1249" y2="1020" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1280" y="1000" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#000">수동 부저</text>
+<line x1="1150" y1="1080" x2="1170" y2="1080" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1170" y1="1080" x2="1180" y2="1080" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<circle cx="1183" cy="1080" r="3" fill="none" stroke="#000" stroke-width="1.6"/>
+<circle cx="1201" cy="1080" r="3" fill="none" stroke="#000" stroke-width="1.6"/>
+<line x1="1204" y1="1080" x2="1214" y2="1080" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1178" y1="1070" x2="1206" y2="1070" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1192" y1="1070" x2="1192" y2="1062" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1185" y1="1062" x2="1199" y2="1062" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1214" y1="1080" x2="1246" y2="1080" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1246" y1="1080" x2="1246" y2="1090" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1235" y1="1090" x2="1257" y2="1090" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1239" y1="1095" x2="1253" y2="1095" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1243" y1="1100" x2="1249" y2="1100" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1280" y="1080" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#000">SW2 (자리 확정)</text>
+<line x1="1150" y1="1150" x2="1170" y2="1150" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1170" y1="1150" x2="1180" y2="1150" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<circle cx="1183" cy="1150" r="3" fill="none" stroke="#000" stroke-width="1.6"/>
+<circle cx="1201" cy="1150" r="3" fill="none" stroke="#000" stroke-width="1.6"/>
+<line x1="1204" y1="1150" x2="1214" y2="1150" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1178" y1="1140" x2="1206" y2="1140" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1192" y1="1140" x2="1192" y2="1132" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1185" y1="1132" x2="1199" y2="1132" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1214" y1="1150" x2="1246" y2="1150" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1246" y1="1150" x2="1246" y2="1160" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1235" y1="1160" x2="1257" y2="1160" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1239" y1="1165" x2="1253" y2="1165" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="1243" y1="1170" x2="1249" y2="1170" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="1280" y="1150" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#000">SW1 (시작/리셋)</text>
+<polyline points="816,307 856,307 856,150 1150,150" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="816,333 882,333 882,290 1150,290" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="816,359 1090,359 1090,414 1150,414" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="816,385 1064,385 1064,444 1150,444" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="816,411 1038,411 1038,550 1150,550" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="816,437 1012,437 1012,668 1150,668" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="816,489 986,489 986,698 1150,698" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="816,541 934,541 934,728 1150,728" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="816,515 960,515 960,904 1150,904" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="816,567 908,567 908,1000 1150,1000" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="816,593 882,593 882,1080 1150,1080" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="816,619 856,619 856,1150 1150,1150" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="240" y1="540" x2="240" y2="528" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="234,528 240,518 246,528 234,528" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="240" y="508" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+5V</text>
+<polyline points="240,540 240,567.0 234,570.0 246,576.0 234,582.0 246,588.0 234,594.0 246,600.0 240,603.0 240,630" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="240" y1="630" x2="240" y2="640" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="229" y1="640" x2="251" y2="640" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="233" y1="645" x2="247" y2="645" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="237" y1="650" x2="243" y2="650" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="280,585 250,585" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="256,580 249,585 256,590" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="226" y="585" font-family="Noto Sans CJK KR" font-size="12" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">B10K</text>
+<text x="226" y="605" font-family="Noto Sans CJK KR" font-size="13" font-weight="700" text-anchor="end" dominant-baseline="central" fill="#000">가변저항</text>
+<line x1="240" y1="696" x2="240" y2="684" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="234,684 240,674 246,684 234,684" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="240" y="664" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+5V</text>
+<circle cx="240" cy="731" r="22" fill="none" stroke="#000" stroke-width="1.6"/>
+<polyline points="240,709 240,713.0 234,716.0 246,722.0 234,728.0 246,734.0 234,740.0 246,746.0 240,749.0 240,753" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="206" y1="712" x2="218" y2="722" stroke="#000" stroke-width="1.2" stroke-linecap="square"/>
+<polyline points="218,722 212,721 215,716" fill="none" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>
+<line x1="206" y1="722" x2="218" y2="732" stroke="#000" stroke-width="1.2" stroke-linecap="square"/>
+<polyline points="218,732 212,731 215,726" fill="none" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="200" y="736" font-family="Noto Sans CJK KR" font-size="13" font-weight="700" text-anchor="end" dominant-baseline="central" fill="#000">LDR</text>
+<text x="200" y="753" font-family="Noto Sans CJK KR" font-size="11" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">GL5528</text>
+<line x1="240" y1="696" x2="240" y2="709" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<circle cx="240" cy="771" r="3.6" fill="#000"/>
+<line x1="240" y1="753" x2="240" y2="771" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="240,771 240,780.5 234,783.5 246,789.5 234,795.5 246,801.5 234,807.5 246,813.5 240,816.5 240,826" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="228" y="798.5" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">10kΩ</text>
+<line x1="240" y1="826" x2="240" y2="836" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="229" y1="836" x2="251" y2="836" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="233" y1="841" x2="247" y2="841" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="237" y1="846" x2="243" y2="846" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="240" y1="771" x2="280" y2="771" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="96" y1="902" x2="126" y2="902" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="96" y1="902" x2="96" y2="912" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="85" y1="912" x2="107" y2="912" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="89" y1="917" x2="103" y2="917" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="93" y1="922" x2="99" y2="922" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="152,893 134,902 152,911 152,893" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="134" y1="893" x2="134" y2="911" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="126" y1="902" x2="134" y2="902" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="152" y1="902" x2="158" y2="902" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="138" y1="890" x2="145" y2="882" stroke="#000" stroke-width="1.2" stroke-linecap="square"/>
+<polyline points="145,882 140,884 144,887" fill="none" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>
+<line x1="145" y1="890" x2="152" y2="882" stroke="#000" stroke-width="1.2" stroke-linecap="square"/>
+<polyline points="152,882 147,884 151,887" fill="none" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="158,902 201.0,902 204.0,896 210.0,908 216.0,896 222.0,908 228.0,896 234.0,908 237.0,902 280,902" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="219.0" y="886" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="middle" dominant-baseline="central" fill="#000">220Ω</text>
+<text x="210" y="932" font-family="Noto Sans CJK KR" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">광신호 LED (LDR과 마주 보게)</text>
+<rect x="130" y="958" width="150" height="120" fill="#fff" stroke="#000" stroke-width="1.8"/>
+<text x="205.0" y="974" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">릴레이 모듈</text>
+<text x="272" y="1004" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">IN</text>
+<text x="272" y="1030" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">VCC</text>
+<text x="272" y="1056" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">GND</text>
+<line x1="280" y1="1030" x2="300" y2="1030" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="300" y1="1030" x2="300" y2="1018" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="294,1018 300,1008 306,1018 294,1018" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="300" y="998" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+5V</text>
+<line x1="280" y1="1056" x2="300" y2="1056" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="300" y1="1056" x2="300" y2="1066" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="289" y1="1066" x2="311" y2="1066" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="293" y1="1071" x2="307" y2="1071" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="297" y1="1076" x2="303" y2="1076" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="138" y="1008" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">COM</text>
+<text x="138" y="1044" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#000">NO</text>
+<line x1="130" y1="1008" x2="100" y2="1008" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="100" y1="1008" x2="100" y2="996" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="94,996 100,986 106,996 94,996" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="100" y="976" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#000">+5V EXT</text>
+<line x1="130" y1="1044" x2="116" y2="1044" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="116" y1="1044" x2="116" y2="1088" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="116,1088 116,1092.5 110,1095.5 122,1101.5 110,1107.5 122,1113.5 110,1119.5 122,1125.5 116,1128.5 116,1133" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="104" y="1110.5" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" text-anchor="end" dominant-baseline="central" fill="#000">220Ω</text>
+<line x1="116" y1="1133" x2="116" y2="1138" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<polyline points="107,1138 116,1156 125,1138 107,1138" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<line x1="107" y1="1156" x2="125" y2="1156" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="116" y1="1156" x2="116" y2="1164" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="116" y1="1164" x2="116" y2="1174" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="105" y1="1174" x2="127" y2="1174" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="109" y1="1179" x2="123" y2="1179" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<line x1="113" y1="1184" x2="119" y2="1184" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>
+<text x="132" y="1148" font-family="Noto Sans CJK KR" font-size="12" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#000">경광등 LED (×3, 각각 220Ω)</text>
+<polyline points="544,515 432,515 432,585 280,585" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="544,541 456,541 456,771 280,771" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="544,567 480,567 480,902 280,902" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="544,593 504,593 504,1004 280,1004" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="40" y="40" font-family="Noto Sans CJK KR" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#000">TREASURE 328 회로도</text>
+<text x="40" y="70" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#333">+5V = UNO 5V 핀(USB 전원)   ·   +5V EXT = 5V 3A 어댑터(DC잭)   ·   접지 기호는 모두 하나로 연결 (USB GND와 어댑터 GND 공통)</text>
+<text x="40" y="1284" font-family="Noto Sans CJK KR" font-size="13" font-weight="400" text-anchor="start" dominant-baseline="central" fill="#333">선이 교차하는 곳에 점(●)이 없으면 연결되지 않은 것.  서보·모터·NeoPixel·릴레이 부하는 어댑터 전원 사용.  TB6612 STBY는 VCC에 묶어 항상 동작.</text>
+</svg>

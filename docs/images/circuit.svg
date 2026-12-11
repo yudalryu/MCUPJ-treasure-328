@@ -1,0 +1,327 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1290" viewBox="0 0 1680 1290">
+<rect width="1680" height="1290" fill="#ffffff"/>
+<text x="40" y="38" font-family="Noto Sans CJK KR" font-size="28" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">TREASURE 328 회로도 (배선도)</text>
+<text x="40" y="72" font-family="Noto Sans CJK KR" font-size="15" font-weight="400" fill="#555" text-anchor="start" dominant-baseline="central">같은 이름표끼리 연결한다. 이름표가 UNO 핀이면 그 핀으로, 5V·GND 이름표는 브레드보드 전원 레일로 연결</text>
+<rect x="40" y="95" width="99" height="26" rx="13" fill="#ffebee" stroke="#c62828" stroke-width="1.5"/><text x="89.5" y="108" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle" dominant-baseline="central">5V(USB)</text>
+<rect x="149" y="95" width="99" height="26" rx="13" fill="#fff3e0" stroke="#e65100" stroke-width="1.5"/><text x="198.5" y="108" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#e65100" text-anchor="middle" dominant-baseline="central">5V(어댑터)</text>
+<rect x="258" y="95" width="88" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="302.0" y="108" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND 공통</text>
+<rect x="356" y="95" width="64" height="26" rx="13" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/><text x="388.0" y="108" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">디지털</text>
+<rect x="430" y="95" width="66" height="26" rx="13" fill="#e0f7fa" stroke="#00838f" stroke-width="1.5"/><text x="463.0" y="108" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#00838f" text-anchor="middle" dominant-baseline="central">인터럽트</text>
+<rect x="506" y="95" width="64" height="26" rx="13" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="538.0" y="108" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#2e7d32" text-anchor="middle" dominant-baseline="central">ADC</text>
+<rect x="580" y="95" width="99" height="26" rx="13" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.5"/><text x="629.5" y="108" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#6a1b9a" text-anchor="middle" dominant-baseline="central">PWM/타이머</text>
+<rect x="40" y="150" width="330" height="659" rx="12" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+<text x="205.0" y="176" font-family="Noto Sans CJK KR" font-size="19" font-weight="700" fill="#0d47a1" text-anchor="middle" dominant-baseline="central">Arduino UNO 핀 배치</text>
+<rect x="54" y="200" width="62" height="24" rx="5" fill="#ffffff" stroke="#5d4037" stroke-width="1.5"/>
+<text x="85" y="212" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#5d4037" text-anchor="middle" dominant-baseline="central">D0, D1</text>
+<text x="128" y="212" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">UART (USB, PC 통신)</text>
+<rect x="54" y="231" width="62" height="24" rx="5" fill="#ffffff" stroke="#00838f" stroke-width="1.5"/>
+<text x="85" y="243" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#00838f" text-anchor="middle" dominant-baseline="central">D2</text>
+<text x="128" y="243" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">SW1 시작/리셋 · INT0</text>
+<rect x="54" y="262" width="62" height="24" rx="5" fill="#ffffff" stroke="#00838f" stroke-width="1.5"/>
+<text x="85" y="274" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#00838f" text-anchor="middle" dominant-baseline="central">D3</text>
+<text x="128" y="274" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">SW2 자리 확정 · INT1</text>
+<rect x="54" y="293" width="62" height="24" rx="5" fill="#ffffff" stroke="#6a1b9a" stroke-width="1.5"/>
+<text x="85" y="305" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#6a1b9a" text-anchor="middle" dominant-baseline="central">D4</text>
+<text x="128" y="305" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">부저 · Timer2 ISR</text>
+<rect x="54" y="324" width="62" height="24" rx="5" fill="#ffffff" stroke="#6a1b9a" stroke-width="1.5"/>
+<text x="85" y="336" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#6a1b9a" text-anchor="middle" dominant-baseline="central">D5</text>
+<text x="128" y="336" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">TB6612 PWMA · Timer0</text>
+<rect x="54" y="355" width="62" height="24" rx="5" fill="#ffffff" stroke="#1565c0" stroke-width="1.5"/>
+<text x="85" y="367" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D6</text>
+<text x="128" y="367" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">NeoPixel DIN</text>
+<rect x="54" y="386" width="62" height="24" rx="5" fill="#ffffff" stroke="#1565c0" stroke-width="1.5"/>
+<text x="85" y="398" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D7</text>
+<text x="128" y="398" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">TB6612 AIN1</text>
+<rect x="54" y="417" width="62" height="24" rx="5" fill="#ffffff" stroke="#1565c0" stroke-width="1.5"/>
+<text x="85" y="429" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D8</text>
+<text x="128" y="429" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">TB6612 AIN2</text>
+<rect x="54" y="448" width="62" height="24" rx="5" fill="#ffffff" stroke="#6a1b9a" stroke-width="1.5"/>
+<text x="85" y="460" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#6a1b9a" text-anchor="middle" dominant-baseline="central">D9</text>
+<text x="128" y="460" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">서보 · Timer1 PWM</text>
+<rect x="54" y="479" width="62" height="24" rx="5" fill="#ffffff" stroke="#1565c0" stroke-width="1.5"/>
+<text x="85" y="491" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D10</text>
+<text x="128" y="491" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">초음파 Trig</text>
+<rect x="54" y="510" width="62" height="24" rx="5" fill="#ffffff" stroke="#1565c0" stroke-width="1.5"/>
+<text x="85" y="522" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D11</text>
+<text x="128" y="522" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">초음파 Echo</text>
+<rect x="54" y="541" width="62" height="24" rx="5" fill="#ffffff" stroke="#1565c0" stroke-width="1.5"/>
+<text x="85" y="553" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D12</text>
+<text x="128" y="553" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">DHT22 DATA</text>
+<rect x="54" y="572" width="62" height="24" rx="5" fill="#ffffff" stroke="#1565c0" stroke-width="1.5"/>
+<text x="85" y="584" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D13</text>
+<text x="128" y="584" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">상태 LED</text>
+<rect x="54" y="603" width="62" height="24" rx="5" fill="#ffffff" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="85" y="615" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#2e7d32" text-anchor="middle" dominant-baseline="central">A0</text>
+<text x="128" y="615" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">가변저항 · ADC</text>
+<rect x="54" y="634" width="62" height="24" rx="5" fill="#ffffff" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="85" y="646" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#2e7d32" text-anchor="middle" dominant-baseline="central">A1</text>
+<text x="128" y="646" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">조도센서 · ADC</text>
+<rect x="54" y="665" width="62" height="24" rx="5" fill="#ffffff" stroke="#1565c0" stroke-width="1.5"/>
+<text x="85" y="677" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">A2</text>
+<text x="128" y="677" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">광신호 LED</text>
+<rect x="54" y="696" width="62" height="24" rx="5" fill="#ffffff" stroke="#1565c0" stroke-width="1.5"/>
+<text x="85" y="708" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">A3</text>
+<text x="128" y="708" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">릴레이 IN</text>
+<rect x="54" y="727" width="62" height="24" rx="5" fill="#ffffff" stroke="#c62828" stroke-width="1.5"/>
+<text x="85" y="739" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#c62828" text-anchor="middle" dominant-baseline="central">5V</text>
+<text x="128" y="739" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">5V(USB) 레일</text>
+<rect x="54" y="758" width="62" height="24" rx="5" fill="#ffffff" stroke="#212121" stroke-width="1.5"/>
+<text x="85" y="770" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<text x="128" y="770" font-family="Noto Sans CJK KR" font-size="13.5" font-weight="500" fill="#263238" text-anchor="start" dominant-baseline="central">GND 레일</text>
+<rect x="400" y="150" width="400" height="136" rx="10" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2"/>
+<rect x="400" y="150" width="400" height="44" rx="10" fill="#fafafa"/>
+<line x1="400" y1="194" x2="800" y2="194" stroke="#e0e0e0"/>
+<text x="414" y="166" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">SW1 택트 스위치</text>
+<text x="414" y="184" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start" dominant-baseline="central">INT0, 내부 풀업 (저항 불필요), 대각선 다리 사용</text>
+<text x="418" y="214" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">한쪽 다리</text>
+<line x1="519.0" y1="214" x2="722" y2="214" stroke="#00838f" stroke-width="2"/>
+<circle cx="722" cy="214" r="3" fill="#00838f"/>
+<rect x="722" y="201" width="64" height="26" rx="13" fill="#e0f7fa" stroke="#00838f" stroke-width="1.5"/><text x="754.0" y="214" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#00838f" text-anchor="middle" dominant-baseline="central">D2</text>
+<text x="418" y="248" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">대각선 다리</text>
+<line x1="527.2" y1="248" x2="722" y2="248" stroke="#212121" stroke-width="2"/>
+<circle cx="722" cy="248" r="3" fill="#212121"/>
+<rect x="722" y="235" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="754.0" y="248" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<rect x="400" y="302" width="400" height="136" rx="10" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2"/>
+<rect x="400" y="302" width="400" height="44" rx="10" fill="#fafafa"/>
+<line x1="400" y1="346" x2="800" y2="346" stroke="#e0e0e0"/>
+<text x="414" y="318" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">SW2 택트 스위치</text>
+<text x="414" y="336" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start" dominant-baseline="central">INT1, 광신호 한 자리 확정</text>
+<text x="418" y="366" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">한쪽 다리</text>
+<line x1="519.0" y1="366" x2="722" y2="366" stroke="#00838f" stroke-width="2"/>
+<circle cx="722" cy="366" r="3" fill="#00838f"/>
+<rect x="722" y="353" width="64" height="26" rx="13" fill="#e0f7fa" stroke="#00838f" stroke-width="1.5"/><text x="754.0" y="366" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#00838f" text-anchor="middle" dominant-baseline="central">D3</text>
+<text x="418" y="400" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">대각선 다리</text>
+<line x1="527.2" y1="400" x2="722" y2="400" stroke="#212121" stroke-width="2"/>
+<circle cx="722" cy="400" r="3" fill="#212121"/>
+<rect x="722" y="387" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="754.0" y="400" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<rect x="400" y="454" width="400" height="170" rx="10" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2"/>
+<rect x="400" y="454" width="400" height="44" rx="10" fill="#fafafa"/>
+<line x1="400" y1="498" x2="800" y2="498" stroke="#e0e0e0"/>
+<text x="414" y="470" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">가변저항 B10K</text>
+<text x="414" y="488" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start" dominant-baseline="central">금고 다이얼 (ADC)</text>
+<text x="418" y="518" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">바깥 다리 1</text>
+<line x1="535.4" y1="518" x2="687" y2="518" stroke="#c62828" stroke-width="2"/>
+<circle cx="687" cy="518" r="3" fill="#c62828"/>
+<rect x="687" y="505" width="99" height="26" rx="13" fill="#ffebee" stroke="#c62828" stroke-width="1.5"/><text x="736.5" y="518" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle" dominant-baseline="central">5V(USB)</text>
+<text x="418" y="552" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">가운데 다리</text>
+<line x1="527.2" y1="552" x2="722" y2="552" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="722" cy="552" r="3" fill="#2e7d32"/>
+<rect x="722" y="539" width="64" height="26" rx="13" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="754.0" y="552" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#2e7d32" text-anchor="middle" dominant-baseline="central">A0</text>
+<text x="418" y="586" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">바깥 다리 2</text>
+<line x1="535.4" y1="586" x2="722" y2="586" stroke="#212121" stroke-width="2"/>
+<circle cx="722" cy="586" r="3" fill="#212121"/>
+<rect x="722" y="573" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="754.0" y="586" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<rect x="400" y="640" width="400" height="170" rx="10" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2"/>
+<rect x="400" y="640" width="400" height="44" rx="10" fill="#fafafa"/>
+<line x1="400" y1="684" x2="800" y2="684" stroke="#e0e0e0"/>
+<text x="414" y="656" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">조도센서 GL5528 + 10kΩ</text>
+<text x="414" y="674" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start" dominant-baseline="central">전압 분배: 밝을수록 A1 값 증가</text>
+<text x="418" y="704" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">LDR 한쪽</text>
+<line x1="527.2" y1="704" x2="687" y2="704" stroke="#c62828" stroke-width="2"/>
+<circle cx="687" cy="704" r="3" fill="#c62828"/>
+<rect x="687" y="691" width="99" height="26" rx="13" fill="#ffebee" stroke="#c62828" stroke-width="1.5"/><text x="736.5" y="704" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle" dominant-baseline="central">5V(USB)</text>
+<text x="418" y="738" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">LDR 다른쪽 + 10kΩ 한쪽</text>
+<line x1="617.4" y1="738" x2="722" y2="738" stroke="#2e7d32" stroke-width="2"/>
+<circle cx="722" cy="738" r="3" fill="#2e7d32"/>
+<rect x="722" y="725" width="64" height="26" rx="13" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="754.0" y="738" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#2e7d32" text-anchor="middle" dominant-baseline="central">A1</text>
+<text x="418" y="772" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">10kΩ 다른쪽</text>
+<line x1="543.6" y1="772" x2="722" y2="772" stroke="#212121" stroke-width="2"/>
+<circle cx="722" cy="772" r="3" fill="#212121"/>
+<rect x="722" y="759" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="754.0" y="772" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<rect x="400" y="826" width="400" height="170" rx="10" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2"/>
+<rect x="400" y="826" width="400" height="44" rx="10" fill="#fafafa"/>
+<line x1="400" y1="870" x2="800" y2="870" stroke="#e0e0e0"/>
+<text x="414" y="842" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">광신호 LED + 220Ω</text>
+<text x="414" y="860" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start" dominant-baseline="central">LDR과 2~3cm 마주 보게 배치</text>
+<text x="418" y="890" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">220Ω 한쪽</text>
+<line x1="535.4" y1="890" x2="722" y2="890" stroke="#1565c0" stroke-width="2"/>
+<circle cx="722" cy="890" r="3" fill="#1565c0"/>
+<rect x="722" y="877" width="64" height="26" rx="13" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/><text x="754.0" y="890" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">A2</text>
+<text x="418" y="924" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">220Ω 다른쪽 → LED 긴 다리</text>
+<line x1="633.8" y1="924" x2="720" y2="924" stroke="#5d4037" stroke-width="2"/>
+<circle cx="720" cy="924" r="3" fill="#5d4037"/>
+<rect x="720" y="911" width="66" height="26" rx="13" fill="#efebe9" stroke="#5d4037" stroke-width="1.5"/><text x="753.0" y="924" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#5d4037" text-anchor="middle" dominant-baseline="central">LED+</text>
+<text x="418" y="958" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">LED 짧은 다리</text>
+<line x1="551.8" y1="958" x2="722" y2="958" stroke="#212121" stroke-width="2"/>
+<circle cx="722" cy="958" r="3" fill="#212121"/>
+<rect x="722" y="945" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="754.0" y="958" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<rect x="830" y="150" width="400" height="204" rx="10" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2"/>
+<rect x="830" y="150" width="400" height="44" rx="10" fill="#fafafa"/>
+<line x1="830" y1="194" x2="1230" y2="194" stroke="#e0e0e0"/>
+<text x="844" y="166" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">HC-SR04 초음파</text>
+<text x="844" y="184" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start" dominant-baseline="central">3단계 손 높이 측정</text>
+<text x="848" y="214" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">VCC</text>
+<line x1="932.6" y1="214" x2="1117" y2="214" stroke="#c62828" stroke-width="2"/>
+<circle cx="1117" cy="214" r="3" fill="#c62828"/>
+<rect x="1117" y="201" width="99" height="26" rx="13" fill="#ffebee" stroke="#c62828" stroke-width="1.5"/><text x="1166.5" y="214" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle" dominant-baseline="central">5V(USB)</text>
+<text x="848" y="248" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">Trig</text>
+<line x1="940.8" y1="248" x2="1152" y2="248" stroke="#1565c0" stroke-width="2"/>
+<circle cx="1152" cy="248" r="3" fill="#1565c0"/>
+<rect x="1152" y="235" width="64" height="26" rx="13" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/><text x="1184.0" y="248" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D10</text>
+<text x="848" y="282" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">Echo</text>
+<line x1="940.8" y1="282" x2="1152" y2="282" stroke="#1565c0" stroke-width="2"/>
+<circle cx="1152" cy="282" r="3" fill="#1565c0"/>
+<rect x="1152" y="269" width="64" height="26" rx="13" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/><text x="1184.0" y="282" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D11</text>
+<text x="848" y="316" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">GND</text>
+<line x1="932.6" y1="316" x2="1152" y2="316" stroke="#212121" stroke-width="2"/>
+<circle cx="1152" cy="316" r="3" fill="#212121"/>
+<rect x="1152" y="303" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="1184.0" y="316" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<rect x="830" y="370" width="400" height="170" rx="10" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2"/>
+<rect x="830" y="370" width="400" height="44" rx="10" fill="#fafafa"/>
+<line x1="830" y1="414" x2="1230" y2="414" stroke="#e0e0e0"/>
+<text x="844" y="386" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">DHT22 온습도</text>
+<text x="844" y="404" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start" dominant-baseline="central">입김 힌트. 맨 센서(4핀)면 DATA–VCC 10kΩ 풀업</text>
+<text x="848" y="434" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">VCC (+)</text>
+<line x1="965.4" y1="434" x2="1117" y2="434" stroke="#c62828" stroke-width="2"/>
+<circle cx="1117" cy="434" r="3" fill="#c62828"/>
+<rect x="1117" y="421" width="99" height="26" rx="13" fill="#ffebee" stroke="#c62828" stroke-width="1.5"/><text x="1166.5" y="434" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle" dominant-baseline="central">5V(USB)</text>
+<text x="848" y="468" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">DATA</text>
+<line x1="940.8" y1="468" x2="1152" y2="468" stroke="#1565c0" stroke-width="2"/>
+<circle cx="1152" cy="468" r="3" fill="#1565c0"/>
+<rect x="1152" y="455" width="64" height="26" rx="13" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/><text x="1184.0" y="468" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D12</text>
+<text x="848" y="502" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">GND (−)</text>
+<line x1="965.4" y1="502" x2="1152" y2="502" stroke="#212121" stroke-width="2"/>
+<circle cx="1152" cy="502" r="3" fill="#212121"/>
+<rect x="1152" y="489" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="1184.0" y="502" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<rect x="830" y="556" width="400" height="136" rx="10" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2"/>
+<rect x="830" y="556" width="400" height="44" rx="10" fill="#fafafa"/>
+<line x1="830" y1="600" x2="1230" y2="600" stroke="#e0e0e0"/>
+<text x="844" y="572" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">수동 부저</text>
+<text x="844" y="590" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start" dominant-baseline="central">Timer2 CTC 인터럽트로 직접 구형파</text>
+<text x="848" y="620" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">+ (긴 다리)</text>
+<line x1="973.6" y1="620" x2="1152" y2="620" stroke="#6a1b9a" stroke-width="2"/>
+<circle cx="1152" cy="620" r="3" fill="#6a1b9a"/>
+<rect x="1152" y="607" width="64" height="26" rx="13" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.5"/><text x="1184.0" y="620" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#6a1b9a" text-anchor="middle" dominant-baseline="central">D4</text>
+<text x="848" y="654" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">−</text>
+<line x1="916.2" y1="654" x2="1152" y2="654" stroke="#212121" stroke-width="2"/>
+<circle cx="1152" cy="654" r="3" fill="#212121"/>
+<rect x="1152" y="641" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="1184.0" y="654" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<rect x="830" y="708" width="400" height="136" rx="10" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2"/>
+<rect x="830" y="708" width="400" height="44" rx="10" fill="#fafafa"/>
+<line x1="830" y1="752" x2="1230" y2="752" stroke="#e0e0e0"/>
+<text x="844" y="724" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">상태 LED + 220Ω</text>
+<text x="844" y="742" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start" dominant-baseline="central">게임 진행 중 켜짐</text>
+<text x="848" y="772" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">220Ω 한쪽</text>
+<line x1="965.4" y1="772" x2="1152" y2="772" stroke="#1565c0" stroke-width="2"/>
+<circle cx="1152" cy="772" r="3" fill="#1565c0"/>
+<rect x="1152" y="759" width="64" height="26" rx="13" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/><text x="1184.0" y="772" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D13</text>
+<text x="848" y="806" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">LED 짧은 다리</text>
+<line x1="981.8" y1="806" x2="1152" y2="806" stroke="#212121" stroke-width="2"/>
+<circle cx="1152" cy="806" r="3" fill="#212121"/>
+<rect x="1152" y="793" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="1184.0" y="806" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<rect x="830" y="860" width="400" height="170" rx="10" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2"/>
+<rect x="830" y="860" width="400" height="44" rx="10" fill="#fafafa"/>
+<line x1="830" y1="904" x2="1230" y2="904" stroke="#e0e0e0"/>
+<text x="844" y="876" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">NeoPixel Ring 16 (RGBW)</text>
+<text x="844" y="894" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start" dominant-baseline="central">어댑터 연결 전에는 5V(USB)로 테스트 가능</text>
+<text x="848" y="924" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">5V</text>
+<line x1="924.4" y1="924" x2="1117" y2="924" stroke="#e65100" stroke-width="2"/>
+<circle cx="1117" cy="924" r="3" fill="#e65100"/>
+<rect x="1117" y="911" width="99" height="26" rx="13" fill="#fff3e0" stroke="#e65100" stroke-width="1.5"/><text x="1166.5" y="924" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#e65100" text-anchor="middle" dominant-baseline="central">5V(어댑터)</text>
+<text x="848" y="958" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">DIN (220Ω 거쳐서)</text>
+<line x1="1022.8" y1="958" x2="1152" y2="958" stroke="#1565c0" stroke-width="2"/>
+<circle cx="1152" cy="958" r="3" fill="#1565c0"/>
+<rect x="1152" y="945" width="64" height="26" rx="13" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/><text x="1184.0" y="958" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D6</text>
+<text x="848" y="992" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">GND</text>
+<line x1="932.6" y1="992" x2="1152" y2="992" stroke="#212121" stroke-width="2"/>
+<circle cx="1152" cy="992" r="3" fill="#212121"/>
+<rect x="1152" y="979" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="1184.0" y="992" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<rect x="1260" y="150" width="400" height="170" rx="10" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2"/>
+<rect x="1260" y="150" width="400" height="44" rx="10" fill="#fafafa"/>
+<line x1="1260" y1="194" x2="1660" y2="194" stroke="#e0e0e0"/>
+<text x="1274" y="166" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">SG90 서보 (금고 걸쇠)</text>
+<text x="1274" y="184" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start" dominant-baseline="central">Timer1 PWM 50Hz</text>
+<text x="1278" y="214" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">주황 (신호)</text>
+<line x1="1395.4" y1="214" x2="1582" y2="214" stroke="#6a1b9a" stroke-width="2"/>
+<circle cx="1582" cy="214" r="3" fill="#6a1b9a"/>
+<rect x="1582" y="201" width="64" height="26" rx="13" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.5"/><text x="1614.0" y="214" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#6a1b9a" text-anchor="middle" dominant-baseline="central">D9</text>
+<text x="1278" y="248" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">빨강 (+)</text>
+<line x1="1387.2" y1="248" x2="1547" y2="248" stroke="#e65100" stroke-width="2"/>
+<circle cx="1547" cy="248" r="3" fill="#e65100"/>
+<rect x="1547" y="235" width="99" height="26" rx="13" fill="#fff3e0" stroke="#e65100" stroke-width="1.5"/><text x="1596.5" y="248" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#e65100" text-anchor="middle" dominant-baseline="central">5V(어댑터)</text>
+<text x="1278" y="282" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">갈색 (−)</text>
+<line x1="1387.2" y1="282" x2="1582" y2="282" stroke="#212121" stroke-width="2"/>
+<circle cx="1582" cy="282" r="3" fill="#212121"/>
+<rect x="1582" y="269" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="1614.0" y="282" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<rect x="1260" y="336" width="400" height="340" rx="10" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2"/>
+<rect x="1260" y="336" width="400" height="44" rx="10" fill="#fafafa"/>
+<line x1="1260" y1="380" x2="1660" y2="380" stroke="#e0e0e0"/>
+<text x="1274" y="352" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">TB6612FNG 모터 드라이버</text>
+<text x="1274" y="370" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start" dominant-baseline="central">STBY는 HIGH로 고정</text>
+<text x="1278" y="400" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">VM (모터 전원)</text>
+<line x1="1420.0" y1="400" x2="1547" y2="400" stroke="#e65100" stroke-width="2"/>
+<circle cx="1547" cy="400" r="3" fill="#e65100"/>
+<rect x="1547" y="387" width="99" height="26" rx="13" fill="#fff3e0" stroke="#e65100" stroke-width="1.5"/><text x="1596.5" y="400" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#e65100" text-anchor="middle" dominant-baseline="central">5V(어댑터)</text>
+<text x="1278" y="434" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">VCC (로직)</text>
+<line x1="1403.6" y1="434" x2="1547" y2="434" stroke="#c62828" stroke-width="2"/>
+<circle cx="1547" cy="434" r="3" fill="#c62828"/>
+<rect x="1547" y="421" width="99" height="26" rx="13" fill="#ffebee" stroke="#c62828" stroke-width="1.5"/><text x="1596.5" y="434" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle" dominant-baseline="central">5V(USB)</text>
+<text x="1278" y="468" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">STBY</text>
+<line x1="1370.8" y1="468" x2="1547" y2="468" stroke="#c62828" stroke-width="2"/>
+<circle cx="1547" cy="468" r="3" fill="#c62828"/>
+<rect x="1547" y="455" width="99" height="26" rx="13" fill="#ffebee" stroke="#c62828" stroke-width="1.5"/><text x="1596.5" y="468" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle" dominant-baseline="central">5V(USB)</text>
+<text x="1278" y="502" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">PWMA</text>
+<line x1="1370.8" y1="502" x2="1582" y2="502" stroke="#6a1b9a" stroke-width="2"/>
+<circle cx="1582" cy="502" r="3" fill="#6a1b9a"/>
+<rect x="1582" y="489" width="64" height="26" rx="13" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.5"/><text x="1614.0" y="502" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#6a1b9a" text-anchor="middle" dominant-baseline="central">D5</text>
+<text x="1278" y="536" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">AIN1</text>
+<line x1="1370.8" y1="536" x2="1582" y2="536" stroke="#1565c0" stroke-width="2"/>
+<circle cx="1582" cy="536" r="3" fill="#1565c0"/>
+<rect x="1582" y="523" width="64" height="26" rx="13" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/><text x="1614.0" y="536" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D7</text>
+<text x="1278" y="570" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">AIN2</text>
+<line x1="1370.8" y1="570" x2="1582" y2="570" stroke="#1565c0" stroke-width="2"/>
+<circle cx="1582" cy="570" r="3" fill="#1565c0"/>
+<rect x="1582" y="557" width="64" height="26" rx="13" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/><text x="1614.0" y="570" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">D8</text>
+<text x="1278" y="604" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">AO1, AO2</text>
+<line x1="1403.6" y1="604" x2="1536" y2="604" stroke="#5d4037" stroke-width="2"/>
+<circle cx="1536" cy="604" r="3" fill="#5d4037"/>
+<rect x="1536" y="591" width="110" height="26" rx="13" fill="#efebe9" stroke="#5d4037" stroke-width="1.5"/><text x="1591.0" y="604" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#5d4037" text-anchor="middle" dominant-baseline="central">DC모터 두 선</text>
+<text x="1278" y="638" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">GND (모두)</text>
+<line x1="1403.6" y1="638" x2="1582" y2="638" stroke="#212121" stroke-width="2"/>
+<circle cx="1582" cy="638" r="3" fill="#212121"/>
+<rect x="1582" y="625" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="1614.0" y="638" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<rect x="1260" y="692" width="400" height="272" rx="10" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2"/>
+<rect x="1260" y="692" width="400" height="44" rx="10" fill="#fafafa"/>
+<line x1="1260" y1="736" x2="1660" y2="736" stroke="#e0e0e0"/>
+<text x="1274" y="708" font-family="Noto Sans CJK KR" font-size="17" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">릴레이 모듈 → 경광등</text>
+<text x="1274" y="726" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start" dominant-baseline="central">부하는 5V 어댑터 전원만 사용</text>
+<text x="1278" y="756" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">VCC</text>
+<line x1="1362.6" y1="756" x2="1547" y2="756" stroke="#c62828" stroke-width="2"/>
+<circle cx="1547" cy="756" r="3" fill="#c62828"/>
+<rect x="1547" y="743" width="99" height="26" rx="13" fill="#ffebee" stroke="#c62828" stroke-width="1.5"/><text x="1596.5" y="756" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle" dominant-baseline="central">5V(USB)</text>
+<text x="1278" y="790" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">IN</text>
+<line x1="1354.4" y1="790" x2="1582" y2="790" stroke="#1565c0" stroke-width="2"/>
+<circle cx="1582" cy="790" r="3" fill="#1565c0"/>
+<rect x="1582" y="777" width="64" height="26" rx="13" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/><text x="1614.0" y="790" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#1565c0" text-anchor="middle" dominant-baseline="central">A3</text>
+<text x="1278" y="824" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">GND</text>
+<line x1="1362.6" y1="824" x2="1582" y2="824" stroke="#212121" stroke-width="2"/>
+<circle cx="1582" cy="824" r="3" fill="#212121"/>
+<rect x="1582" y="811" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="1614.0" y="824" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<text x="1278" y="858" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">COM</text>
+<line x1="1362.6" y1="858" x2="1547" y2="858" stroke="#e65100" stroke-width="2"/>
+<circle cx="1547" cy="858" r="3" fill="#e65100"/>
+<rect x="1547" y="845" width="99" height="26" rx="13" fill="#fff3e0" stroke="#e65100" stroke-width="1.5"/><text x="1596.5" y="858" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#e65100" text-anchor="middle" dominant-baseline="central">5V(어댑터)</text>
+<text x="1278" y="892" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">NO → 220Ω → LED들</text>
+<line x1="1469.2" y1="892" x2="1582" y2="892" stroke="#5d4037" stroke-width="2"/>
+<circle cx="1582" cy="892" r="3" fill="#5d4037"/>
+<rect x="1582" y="879" width="64" height="26" rx="13" fill="#efebe9" stroke="#5d4037" stroke-width="1.5"/><text x="1614.0" y="892" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#5d4037" text-anchor="middle" dominant-baseline="central">경광등</text>
+<text x="1278" y="926" font-family="Noto Sans CJK KR" font-size="14" font-weight="500" fill="#37474f" text-anchor="start" dominant-baseline="central">경광등 LED 짧은 다리</text>
+<line x1="1444.6" y1="926" x2="1582" y2="926" stroke="#212121" stroke-width="2"/>
+<circle cx="1582" cy="926" r="3" fill="#212121"/>
+<rect x="1582" y="913" width="64" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="1614.0" y="926" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">GND</text>
+<rect x="40" y="829" width="330" height="440" rx="12" fill="#fff8e1" stroke="#e65100" stroke-width="2"/>
+<text x="56" y="855" font-family="Noto Sans CJK KR" font-size="19" font-weight="700" fill="#bf360c" text-anchor="start" dominant-baseline="central">전원 구성</text>
+<rect x="56" y="878" width="64" height="26" rx="13" fill="#ffebee" stroke="#c62828" stroke-width="1.5"/><text x="88.0" y="891" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle" dominant-baseline="central">USB</text>
+<text x="56" y="919" font-family="Noto Sans CJK KR" font-size="13" font-weight="500" fill="#3e2723" text-anchor="start" dominant-baseline="central">PC → UNO 5V 핀 → 5V(USB) 레일</text>
+<rect x="56" y="948" width="64" height="26" rx="13" fill="#fff3e0" stroke="#e65100" stroke-width="1.5"/><text x="88.0" y="961" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#e65100" text-anchor="middle" dominant-baseline="central">어댑터</text>
+<text x="56" y="989" font-family="Noto Sans CJK KR" font-size="13" font-weight="500" fill="#3e2723" text-anchor="start" dominant-baseline="central">5V 3A 어댑터 → DC잭 → 5V(어댑터) 레일</text>
+<rect x="56" y="1018" width="88" height="26" rx="13" fill="#eeeeee" stroke="#212121" stroke-width="1.5"/><text x="100.0" y="1031" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#212121" text-anchor="middle" dominant-baseline="central">공통 GND</text>
+<text x="56" y="1059" font-family="Noto Sans CJK KR" font-size="13" font-weight="500" fill="#3e2723" text-anchor="start" dominant-baseline="central">두 레일의 GND를 반드시 서로 연결</text>
+<text x="56" y="1101" font-family="Noto Sans CJK KR" font-size="15" font-weight="700" fill="#bf360c" text-anchor="start" dominant-baseline="central">470µF 커패시터 ×2</text>
+<text x="56" y="1127" font-family="Noto Sans CJK KR" font-size="13" font-weight="500" fill="#3e2723" text-anchor="start" dominant-baseline="central">5V(어댑터)와 GND 사이,</text>
+<text x="56" y="1149" font-family="Noto Sans CJK KR" font-size="13" font-weight="500" fill="#3e2723" text-anchor="start" dominant-baseline="central">서보 근처 1개 · TB6612 VM 근처 1개</text>
+<text x="56" y="1171" font-family="Noto Sans CJK KR" font-size="13" font-weight="500" fill="#3e2723" text-anchor="start" dominant-baseline="central">줄무늬(−) 다리 → GND (극성 주의)</text>
+<text x="56" y="1203" font-family="Noto Sans CJK KR" font-size="15" font-weight="700" fill="#bf360c" text-anchor="start" dominant-baseline="central">어댑터를 쓰는 부품</text>
+<text x="56" y="1229" font-family="Noto Sans CJK KR" font-size="13" font-weight="500" fill="#3e2723" text-anchor="start" dominant-baseline="central">서보, 모터(VM), 릴레이 부하, NeoPixel</text>
+<text x="56" y="1251" font-family="Noto Sans CJK KR" font-size="13" font-weight="500" fill="#3e2723" text-anchor="start" dominant-baseline="central">(수업 규칙: 구동장치는 외부 전원)</text>
+</svg>
