@@ -23,11 +23,11 @@ include/*.h         각 모듈의 공개 함수와 코드표
 
 ```
  [인터럽트 영역]                          [loop() 영역, 반복]
- INT0  (SW1 하강 에지) ─┐                  ① Proto::poll()        수신 바이트 → 패킷 → 명령 실행 → ACK/NAK 즉시 송신
+ INT0  (SW1 하강 에지) ─┐                 ① Proto::poll()        수신 바이트 → 패킷 → 명령 실행 → ACK/NAK 즉시 송신
  INT1  (SW2 하강 에지) ─┼─▶ swFlags  ──▶  ② Hw::update()         ADC 20ms, 초음파 60ms, DHT22 2s 주기 샘플링
-       채터링 제거 후 플래그만 세움        ③ Game::update()       Hw::takeSwitches()로 플래그 회수 → 상태별 처리 → 링 그리기
+       채터링 제거 후 플래그만 세움       ③ Game::update()       Hw::takeSwitches()로 플래그 회수 → 상태별 처리 → 링 그리기
                                           ④ Proto::flushEvents() 게임이 쌓은 이벤트 송신 (항상 응답 뒤)
- TIMER2_COMPA_vect ──▶ 부저 핀(PD4) 토글       ⑤ Proto::streamTick()  센서 스트림 주기 송신
+ TIMER2_COMPA_vect ──▶ 부저 핀(PD4) 토글  ⑤ Proto::streamTick()  센서 스트림 주기 송신
        (Game이 Hw::tone()으로 주파수만 설정)
  USART RX (Arduino 코어) ──▶ 수신 버퍼 ──▶ ①에서 읽음
 ```
