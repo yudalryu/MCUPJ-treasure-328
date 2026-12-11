@@ -381,7 +381,7 @@ static void runLight(uint8_t buttons) {
   wasCovered = covered;
 
   // SW2를 누르면 지금 자리를 확정
-  bool confirm = (buttons & Hw::SW_DISARM) && !showing && coverCount > 0;
+  bool confirm = (buttons & Hw::SW_CONFIRM) && !showing && coverCount > 0;
   if (!confirm) return;
 
   if (coverCount == code[codePos]) {
@@ -500,7 +500,7 @@ static void runPatrol(uint8_t buttons) {
   bool movedDial  = distance(Hw::pot(), patrolPotStart) > PATROL_POT_TOL;
   bool movedHand  = d != 0 && patrolDistStart != 0 && distance(d, patrolDistStart) > PATROL_DIST_TOL;
   bool coverLight = (state == Game::ST_STAGE_LIGHT) && isCovered();
-  bool pressedSW2 = buttons & Hw::SW_DISARM;
+  bool pressedSW2 = buttons & Hw::SW_CONFIRM;
 
   if (movedDial || movedHand || coverLight || pressedSW2) {
     stopPatrol();
@@ -667,7 +667,7 @@ void update() {
     uint8_t n = 1;
     Proto::queueEvent(Proto::EVT_SWITCH, &n, 1);
   }
-  if (buttons & Hw::SW_DISARM) {
+  if (buttons & Hw::SW_CONFIRM) {
     uint8_t n = 2;
     Proto::queueEvent(Proto::EVT_SWITCH, &n, 1);
   }

@@ -44,11 +44,11 @@ static void onStartPressed() {
   }
 }
 
-static void onDisarmPressed() {
+static void onConfirmPressed() {
   uint32_t now = millis();
   if (now - lastPressMs[1] > DEBOUNCE_MS) {
     lastPressMs[1] = now;
-    swFlags |= Hw::SW_DISARM;
+    swFlags |= Hw::SW_CONFIRM;
   }
 }
 
@@ -78,9 +78,9 @@ namespace Hw {
 void init() {
   // 내부 풀업 → 누르면 LOW → FALLING 에지 인터럽트
   pinMode(PIN_SW_START, INPUT_PULLUP);
-  pinMode(PIN_SW_DISARM, INPUT_PULLUP);
+  pinMode(PIN_SW_CONFIRM, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(PIN_SW_START), onStartPressed, FALLING);
-  attachInterrupt(digitalPinToInterrupt(PIN_SW_DISARM), onDisarmPressed, FALLING);
+  attachInterrupt(digitalPinToInterrupt(PIN_SW_CONFIRM), onConfirmPressed, FALLING);
 
   pinMode(PIN_BUZZER, OUTPUT);
   pinMode(PIN_MOTOR_PWM, OUTPUT);

@@ -9,7 +9,7 @@
 // ---------------------------------------------------------------
 // D0, D1은 USB(PC 통신)가 쓰므로 비워 둔다.
 const uint8_t PIN_SW_START   = 2;   // SW1 시작/리셋 버튼 (INT0 인터럽트 핀)
-const uint8_t PIN_SW_DISARM  = 3;   // SW2 광신호 자리 확정 버튼 (INT1 인터럽트 핀)
+const uint8_t PIN_SW_CONFIRM = 3;   // SW2 광신호 자리 확정 버튼 (INT1 인터럽트 핀)
 const uint8_t PIN_BUZZER     = 4;   // 수동 부저 (Timer2 인터럽트로 직접 소리 생성)
 const uint8_t PIN_MOTOR_PWM  = 5;   // 모터 드라이버 PWMA (속도)
 const uint8_t PIN_NEOPIXEL   = 6;   // NeoPixel 링 DIN

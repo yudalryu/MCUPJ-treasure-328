@@ -5,7 +5,7 @@
 ```
 src/main.cpp        setup(), loop()                         진입점, 실행 순서만 담당
 src/hw.cpp          Hw::init/update, 센서 읽기, 출력 함수     하드웨어 계층 (핀·레지스터는 여기서만 다룸)
-                    ISR: onStartPressed(INT0), onDisarmPressed(INT1), TIMER2_COMPA_vect
+                    ISR: onStartPressed(INT0), onConfirmPressed(INT1), TIMER2_COMPA_vect
 src/game.cpp        Game::init/update, start/reset,          게임 상태 머신
                     skillPatrol/skillRecode/skillDark,
                     setConfig, testOutput, fillStatus
@@ -55,7 +55,7 @@ include/*.h         각 모듈의 공개 함수와 코드표
 
 | 기법 | 사용 위치 | 하는 일 |
 |---|---|---|
-| 외부 인터럽트 | `hw.cpp` `onStartPressed`, `onDisarmPressed` (INT0/INT1) | 스위치 입력, ISR 안에서 채터링 제거 |
+| 외부 인터럽트 | `hw.cpp` `onStartPressed`, `onConfirmPressed` (INT0/INT1) | 스위치 입력, ISR 안에서 채터링 제거 |
 | 타이머 (레지스터 직접) | `hw.cpp` `Hw::tone`, `ISR(TIMER2_COMPA_vect)` | Timer2 CTC 모드, 분주비 128, `OCR2A = F_CPU/(2·128·f) − 1`로 부저 주파수 생성 |
 | 타이머 (라이브러리) | Servo (Timer1), `millis()` (Timer0) | 서보 50Hz PWM, 비차단 시간 판단 |
 | PWM | `Hw::motor` (`analogWrite` D5, Timer0) | TB6612 모터 속도 |

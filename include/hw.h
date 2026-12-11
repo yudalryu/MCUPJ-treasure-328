@@ -7,8 +7,8 @@
 namespace Hw {
 
 // takeSwitches()가 돌려주는 값의 비트
-const uint8_t SW_START  = 0x01;   // SW1이 눌렸음
-const uint8_t SW_DISARM = 0x02;   // SW2가 눌렸음
+const uint8_t SW_START   = 0x01;   // SW1이 눌렸음
+const uint8_t SW_CONFIRM = 0x02;   // SW2가 눌렸음
 
 void init();
 void update();            // loop()에서 계속 불러 준다. 센서를 정해진 주기로 읽음
