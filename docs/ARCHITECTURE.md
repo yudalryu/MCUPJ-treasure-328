@@ -13,8 +13,10 @@ src/game.cpp        Game::init/update, start/reset,          게임 상태 머�
                     runPatrol, drawRing, playSong/updateSong
 src/protocol.cpp    Proto::poll, runCommand, sendPacket,       UART 패킷 수신·해석·응답·이벤트 큐
                     queueEvent, flushEvents, streamTick
-include/config.h    핀 번호, 통신 설정, 게임 기본값
-include/*.h         각 모듈의 공개 함수와 코드표
+include/config.h    핀 번호, 통신 설정, 센서 주기, 게임 기본값 (배선·난이도는 이 파일만 고침)
+include/hw.h        Hw:: 센서 읽기·출력 함수 선언, 버튼 비트(SW_START, SW_CONFIRM)
+include/protocol.h  Proto:: 패킷 구조, CMD·응답·이벤트 코드, NAK 오류 코드
+include/game.h      Game:: 상태·원인·경고 사유 코드, 게임 진행·스킬 함수 선언
 ```
 
 **계층 구조**: `protocol` → `game` → `hw` 방향으로만 호출한다. 게임 로직은 핀 번호를 모르고 `Hw::` 함수만 쓰므로, 배선이 바뀌어도 `config.h`만 고치면 된다.
@@ -35,6 +37,9 @@ include/*.h         각 모듈의 공개 함수와 코드표
 - ISR은 **짧게**: 플래그를 세우거나 핀을 토글하는 일만 하고, 판단은 loop에서 한다.
 - `swFlags`는 ISR과 공유하므로 `volatile`이고, 읽고 지울 때 `noInterrupts()`로 보호한다.
 - `delay()`를 쓰지 않는다. 모든 시간 판단은 `millis()` 비교로 하므로 게임 중에도 명령 수신이 멈추지 않는다.
+- 버튼 ISR은 `millis()`로 직전 입력과 비교해 150ms 안의 입력을 무시하고 플래그만 세운다.
+- 부저 주파수는 250Hz 미만이면 끄고, OCR2A 계산값이 255를 넘으면 255로 제한한다.
+- 초음파 `pulseIn`은 타임아웃 12ms로 제한해 물체가 없어도 loop가 오래 멈추지 않는다.
 
 ## 3. 상태 전이 (FSM)
 
@@ -48,6 +53,8 @@ include/*.h         각 모듈의 공개 함수와 코드표
 | 2·3·4 | 경고가 한도에 도달 / 제한 시간 초과 | 6 검거 | 자동 진행 |
 | 5 · 6 | SW1 / GAME_RESET | 0 대기 | 도둑 조작 / 경비원 조작 |
 | 아무 상태 | GAME_RESET | 0 대기 | 경비원 조작 |
+
+SW1은 대기 상태에서는 시작, 결과 상태(5·6)에서는 초기화로만 동작하고, 보정·1~3단계 중에는 무시한다.
 
 상태가 바뀔 때마다 `changeState()`가 진입 동작(출력 초기화, 비밀번호 생성 등)을 하고 `EVT_STATE`를 PC로 보낸다.
 
@@ -71,3 +78,4 @@ include/*.h         각 모듈의 공개 함수와 코드표
 - **광센서 자동 보정**: 고정 임계값 대신 매 판 주변광과 LED광의 중간값을 기준으로 사용.
 - **광신호 입력 방식**: 타이밍이 아니라 횟수 + 확정 버튼 방식이라 사람마다 속도가 달라도 오판정이 없음. 2초 이상 가리면 그 자리 초기화(되돌리기).
 - **쿨타임**: 경비원이 스킬을 연타하면 도둑이 진행할 수 없으므로 밸런스 장치로 둠.
+- **LEN 기반 수신과 NAK 오류 응답**: DATA 안에 0x03이 있어도 패킷 끝을 잘못 판단하지 않고, 잘못된 패킷은 실행하지 않고 오류 코드로 이유를 알려 준다. (중간고사 형식 오류·범위 밖 항목에서 부족했던 부분을 보완)
