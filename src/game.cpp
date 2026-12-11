@@ -14,18 +14,16 @@
 
 using Game::State;
 
-// ---------------------------------------------------------------
-// 설정 (PC에서 SET_CONFIG로 바꿀 수 있는 값)
-// ---------------------------------------------------------------
+// === 설정 (PC에서 SET_CONFIG로 바꿀 수 있는 값) ===
+
 static uint16_t cfgTimeLimitS  = DEFAULT_TIME_LIMIT_S;
 static uint8_t  cfgMaxStrikes  = DEFAULT_MAX_STRIKES;
 static uint8_t  cfgLightMargin = DEFAULT_LASER_MARGIN;
 static uint8_t  cfgHoldTolMm   = DEFAULT_HOLD_TOL_MM;
 static uint8_t  cfgDialTol     = DEFAULT_DIAL_TOL;
 
-// ---------------------------------------------------------------
-// 게임 전체
-// ---------------------------------------------------------------
+// === 게임 전체 ===
+
 static State    state = Game::ST_IDLE;
 static uint32_t stateStartMs = 0;    // 지금 상태에 들어온 시각
 static uint32_t gameStartMs = 0;     // 제한 시간을 재기 시작한 시각
@@ -33,9 +31,8 @@ static uint8_t  strikes = 0;         // 받은 경고 수
 static uint32_t flashEndMs = 0;      // 경고를 받으면 이 시각까지 링이 빨갛게 깜빡임
 static bool     testRingOn = false;  // 점검 명령으로 링 색을 정해 두었으면 대기 애니메이션을 멈춤
 
-// ---------------------------------------------------------------
-// 1단계: 광신호 해킹
-// ---------------------------------------------------------------
+// === 1단계: 광신호 해킹 ===
+
 static uint16_t ldrAmbient = 0;      // LED를 껐을 때 밝기 (주변광)
 static uint16_t ldrLit = 0;          // LED를 켰을 때 밝기
 static uint16_t ldrThreshold = 0;    // 이 값보다 어두우면 "가렸다"고 판단
@@ -50,9 +47,8 @@ static uint32_t coverStartMs = 0;    // 이번에 가리기 시작한 시각
 static bool     coverCounted = false;   // 이번 가림을 이미 1번으로 셌는지
 static bool     coverResetDone = false; // 이번 가림으로 이미 되돌리기를 했는지
 
-// ---------------------------------------------------------------
-// 2단계: 금고 다이얼
-// ---------------------------------------------------------------
+// === 2단계: 금고 다이얼 ===
+
 static uint8_t  dialAnswer = 0;      // 정답 칸 (0~31)
 static uint8_t  lastNotch = 255;     // 바로 전에 있던 칸 (255 = 아직 없음)
 static bool     dialHolding = false; // 정답 칸에 멈춰 있는 중인지
@@ -63,17 +59,15 @@ static bool     humStartSet = false;
 static bool     hintUsed = false;    // 입김 힌트는 한 판에 한 번
 static uint32_t hintEndMs = 0;
 
-// ---------------------------------------------------------------
-// 3단계: 손 높이
-// ---------------------------------------------------------------
+// === 3단계: 손 높이 ===
+
 static uint16_t holdTarget = 0;      // 목표 높이 (mm)
 static bool     holding = false;     // 목표 높이 안에 있는 중인지
 static uint32_t holdStartMs = 0;
 static uint32_t lastHoldBeepMs = 0;
 
-// ---------------------------------------------------------------
-// 경비원 스킬
-// ---------------------------------------------------------------
+// === 경비원 스킬 ===
+
 // 순찰은 "예고(0.7초) → 감시(3초)" 두 구간으로 나뉜다.
 static bool     patrolOn = false;        // 순찰 스킬이 진행 중인지 (예고 + 감시)
 static bool     patrolWatching = false;  // 예고가 끝나고 감시 중인지
@@ -89,9 +83,8 @@ static uint32_t patrolReadyMs = 0;
 static uint32_t recodeReadyMs = 0;
 static uint32_t darkReadyMs = 0;
 
-// ---------------------------------------------------------------
-// 효과음
-// ---------------------------------------------------------------
+// === 효과음 ===
+
 // {주파수 Hz, 길이 ms}, 주파수 0 = 쉼표. 비차단으로 한 음씩 재생.
 struct Note {
   uint16_t freq;
@@ -152,9 +145,7 @@ static void updateSong() {
   nextNoteMs = millis() + n.ms;
 }
 
-// ---------------------------------------------------------------
-// 작은 도우미 함수
-// ---------------------------------------------------------------
+// === 작은 도우미 함수 ===
 
 // 지금이 아직 t 시각 전인지. (예: isBefore(darkEndMs)면 암흑이 진행 중)
 static bool isBefore(uint32_t t) {
@@ -193,9 +184,8 @@ static void clearSkills() {
   darkEndMs = 0;
 }
 
-// ---------------------------------------------------------------
-// 상태 바꾸기
-// ---------------------------------------------------------------
+// === 상태 바꾸기 ===
+
 // 새 상태에 들어갈 때 해야 하는 준비(출력 초기화, 문제 만들기 등)를 하고 PC에 알린다.
 static void changeState(State next, uint8_t cause) {
   state = next;
@@ -308,9 +298,8 @@ static void restartCodeInput() {
   codeShowEndMs = millis() + LIGHT_SHOW_MS;
 }
 
-// ---------------------------------------------------------------
-// 보정: 시연 장소의 밝기에 맞춰 "가렸다"의 기준을 정한다
-// ---------------------------------------------------------------
+// === 보정: 시연 장소의 밝기에 맞춰 "가렸다"의 기준을 정한다 ===
+
 //   0~0.4초 LED 끔 → 주변광,  0.4~0.8초 LED 켬 → LED광,  기준 = 둘 사이 50%
 // GL5528 응답이 수십 ms라 바로 재지 않고 0.4초씩 기다림.
 static void runCalibrate() {
@@ -345,9 +334,8 @@ static void runCalibrate() {
   changeState(Game::ST_STAGE_LIGHT, Game::CAUSE_AUTO);
 }
 
-// ---------------------------------------------------------------
-// 1단계: 광신호 해킹
-// ---------------------------------------------------------------
+// === 1단계: 광신호 해킹 ===
+
 static void runLight(uint8_t buttons) {
   bool covered = isCovered();
   bool showing = isBefore(codeShowEndMs);   // 비밀번호를 보여 주는 중에는 입력을 받지 않음
@@ -398,9 +386,8 @@ static void runLight(uint8_t buttons) {
   }
 }
 
-// ---------------------------------------------------------------
-// 2단계: 금고 다이얼
-// ---------------------------------------------------------------
+// === 2단계: 금고 다이얼 ===
+
 static void runDial() {
   uint8_t notch = currentNotch();
   uint8_t gap = distance(notch, dialAnswer);   // 정답과 몇 칸 떨어졌는지
@@ -448,9 +435,8 @@ static void runDial() {
   }
 }
 
-// ---------------------------------------------------------------
-// 3단계: 손 높이 유지
-// ---------------------------------------------------------------
+// === 3단계: 손 높이 유지 ===
+
 static void runHold() {
   uint16_t d = Hw::distMm();
   bool inRange = (d != 0) && distance(d, holdTarget) <= cfgHoldTolMm;
@@ -476,9 +462,8 @@ static void runHold() {
   if (held >= HOLD_MS) clearStage(3, Game::ST_VAULT_OPEN);
 }
 
-// ---------------------------------------------------------------
-// 순찰: 예고 0.7초 → 3초 감시. 감시 중에 움직이면 경고.
-// ---------------------------------------------------------------
+// === 순찰: 예고 0.7초 → 3초 감시. 감시 중에 움직이면 경고. ===
+
 static void runPatrol(uint8_t buttons) {
   if (!patrolOn) return;
 
@@ -508,9 +493,8 @@ static void runPatrol(uint8_t buttons) {
   }
 }
 
-// ---------------------------------------------------------------
-// 결과 연출
-// ---------------------------------------------------------------
+// === 결과 연출 ===
+
 static void runVault() {
   if (millis() - stateStartMs >= VAULT_SPIN_MS) Hw::motor(0);   // 턴테이블은 4초만
 }
@@ -526,9 +510,7 @@ static void runCaught() {
   else                    Hw::tone(1400);
 }
 
-// ---------------------------------------------------------------
-// NeoPixel 링 그리기 (30ms마다)
-// ---------------------------------------------------------------
+// === NeoPixel 링 그리기 (30ms마다) ===
 
 // 유지 시간 카운트다운: 시간이 지날수록 링이 시계 방향으로 채워지고 맨 앞 칸이 밝게 빛남
 static void drawCountdown(uint32_t elapsed, uint32_t total) {
@@ -649,9 +631,8 @@ static void drawRing() {
   Hw::ringShow();
 }
 
-// ===============================================================
-// 밖에서 부르는 함수들
-// ===============================================================
+// === 밖에서 부르는 함수들 ===
+
 namespace Game {
 
 void init() {

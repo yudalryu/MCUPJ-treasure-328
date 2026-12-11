@@ -4,9 +4,8 @@
 #pragma once
 #include <Arduino.h>
 
-// ---------------------------------------------------------------
-// 핀 배치
-// ---------------------------------------------------------------
+// === 핀 배치 ===
+
 // D0, D1은 USB(PC 통신)가 쓰므로 비워 둔다.
 const uint8_t PIN_SW_START   = 2;   // SW1 시작/리셋 버튼 (INT0 인터럽트 핀)
 const uint8_t PIN_SW_CONFIRM = 3;   // SW2 광신호 자리 확정 버튼 (INT1 인터럽트 핀)
@@ -30,17 +29,15 @@ const uint8_t PIN_RELAY      = A3;  // 릴레이 (경광등 켜기)
 const uint8_t RELAY_ON_LEVEL  = HIGH;
 const uint8_t RELAY_OFF_LEVEL = LOW;
 
-// ---------------------------------------------------------------
-// UART 통신
-// ---------------------------------------------------------------
+// === UART 통신 ===
+
 // 19200bps를 고른 이유: NeoPixel이 색을 보내는 동안(약 0.6ms) 인터럽트가 꺼지는데,
 // 이 속도면 그동안 들어온 바이트가 수신 버퍼에서 넘치지 않는다.
 const uint32_t UART_BAUD = 19200;
 #define UART_CONFIG SERIAL_8E1      // 8비트, 짝수(Even) 패리티, 스톱비트 1
 
-// ---------------------------------------------------------------
-// 장치 설정
-// ---------------------------------------------------------------
+// === 장치 설정 ===
+
 const uint8_t  NEOPIXEL_COUNT      = 16;   // 링 LED 개수
 const uint8_t  NEOPIXEL_BRIGHTNESS = 40;   // 밝기 0~255 (너무 밝으면 전류가 많이 흐름)
 const uint8_t  SERVO_LOCK_DEG      = 90;   // 걸쇠 잠김 각도
@@ -54,9 +51,8 @@ const uint16_t US_PERIOD_MS  = 60;     // 초음파 (메아리가 사라질 시�
 const uint16_t DHT_PERIOD_MS = 2000;   // DHT22는 2초보다 자주 읽으면 안 됨 (데이터시트)
 const uint32_t US_TIMEOUT_US = 12000;  // 초음파 응답을 최대 12ms만 기다림 (약 2m)
 
-// ---------------------------------------------------------------
-// 게임 기본값 (PC에서 SET_CONFIG 명령으로 바꿀 수 있음)
-// ---------------------------------------------------------------
+// === 게임 기본값 (PC에서 SET_CONFIG 명령으로 바꿀 수 있음) ===
+
 const uint16_t DEFAULT_TIME_LIMIT_S = 120;  // 제한 시간
 const uint8_t  DEFAULT_MAX_STRIKES  = 3;    // 경고 몇 번에 검거되는지
 const uint8_t  DEFAULT_LASER_MARGIN = 50;   // 빛 판정 기준(%) : 주변광과 LED광의 중간
