@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1290" viewBox="0 0 1680 1290">
 <rect width="1680" height="1290" fill="#ffffff"/>
-<text x="40" y="38" font-family="Noto Sans CJK KR" font-size="28" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">TREASURE 328 회로도 (배선도)</text>
+<text x="40" y="38" font-family="Noto Sans CJK KR" font-size="28" font-weight="700" fill="#212121" text-anchor="start" dominant-baseline="central">TREASURE 328 배선용 회로도</text>
 <text x="40" y="72" font-family="Noto Sans CJK KR" font-size="15" font-weight="400" fill="#555" text-anchor="start" dominant-baseline="central">같은 이름표끼리 연결한다. 이름표가 UNO 핀이면 그 핀으로, 5V·GND 이름표는 브레드보드 전원 레일로 연결</text>
 <rect x="40" y="95" width="99" height="26" rx="13" fill="#ffebee" stroke="#c62828" stroke-width="1.5"/><text x="89.5" y="108" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle" dominant-baseline="central">5V(USB)</text>
 <rect x="149" y="95" width="99" height="26" rx="13" fill="#fff3e0" stroke="#e65100" stroke-width="1.5"/><text x="198.5" y="108" font-family="Noto Sans CJK KR" font-size="14" font-weight="700" fill="#e65100" text-anchor="middle" dominant-baseline="central">5V(어댑터)</text>

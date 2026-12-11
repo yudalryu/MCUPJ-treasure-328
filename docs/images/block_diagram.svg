@@ -59,7 +59,7 @@
 <line x1="980" y1="402" x2="1098" y2="402" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
 <rect x="1100" y="448" width="260" height="60" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.6"/>
 <text x="1230.0" y="468.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#4a148c" text-anchor="middle" dominant-baseline="central">TB6612 + DC모터</text>
-<text x="1230.0" y="491.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#4a148c" text-anchor="middle" dominant-baseline="central">D5 PWM · 황금 병아리 턴테이블</text>
+<text x="1230.0" y="491.0" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="500" fill="#4a148c" text-anchor="middle" dominant-baseline="central">D5 PWM · 보물 턴테이블</text>
 <line x1="980" y1="478" x2="1098" y2="478" stroke="#455a64" stroke-width="2"  marker-end="url(#a)" />
 <rect x="1100" y="524" width="260" height="60" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.6"/>
 <text x="1230.0" y="544.0" font-family="Noto Sans CJK KR" font-size="16" font-weight="700" fill="#4a148c" text-anchor="middle" dominant-baseline="central">릴레이 → 경광등</text>

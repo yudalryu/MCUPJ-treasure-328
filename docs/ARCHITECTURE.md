@@ -27,7 +27,7 @@ include/*.h         각 모듈의 공개 함수와 코드표
  INT1  (SW2 하강 에지) ─┼─▶ swFlags  ──▶  ② Hw::update()         ADC 20ms, 초음파 60ms, DHT22 2s 주기 샘플링
        채터링 제거 후 플래그만 세움        ③ Game::update()       Hw::takeSwitches()로 플래그 회수 → 상태별 처리 → 링 그리기
                                           ④ Proto::flushEvents() 게임이 쌓은 이벤트 송신 (항상 응답 뒤)
- TIMER2_COMPA_vect ─▶ 부저 핀(PD4) 토글   ⑤ Proto::streamTick()  센서 스트림 주기 송신
+ TIMER2_COMPA_vect ──▶ 부저 핀(PD4) 토글       ⑤ Proto::streamTick()  센서 스트림 주기 송신
        (Game이 Hw::tone()으로 주파수만 설정)
  USART RX (Arduino 코어) ──▶ 수신 버퍼 ──▶ ①에서 읽음
 ```
@@ -64,7 +64,7 @@ include/*.h         각 모듈의 공개 함수와 코드표
 
 **타이머 충돌 정리**: Timer0 = millis·모터 PWM(D5), Timer1 = 서보(D9, D10 PWM 사용 불가), Timer2 = 부저(D3, D11 PWM 사용 불가). 그래서 모터는 D5, 부저는 D4에 연결했다.
 
-## 5. 설계상 고려한 점 (질의응답 대비)
+## 5. 설계상 고려한 점
 
 - **보율 19200**: NeoPixel `show()`가 약 0.6ms 인터럽트를 끄는 동안에도 UART 수신 버퍼(2바이트 + 시프트 레지스터)가 넘치지 않는 속도.
 - **이벤트 큐**: 명령 처리 중 생긴 이벤트를 바로 보내지 않고 큐에 넣었다가 응답 뒤에 보내, "응답 먼저, 이벤트 나중" 순서를 보장.
