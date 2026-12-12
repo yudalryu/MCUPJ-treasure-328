@@ -87,12 +87,26 @@ python tools/heist_cli.py COM5
 
 ## 문서
 
-| 문서 | 내용 |
+제출 안내의 항목 순서대로 정리했습니다.
+
+### 1) 소스코드
+
+| 항목 | 위치 |
 |---|---|
-| [프로젝트 개요](docs/REPORT_SUMMARY.md) | 제목·세계관, 문제, 기능, 의미, 목표, 요구사항 대응 |
-| [UART 프로토콜 명세서](docs/PROTOCOL.md) | 통신 설정, 패킷 구조, 명령 · 응답 · 이벤트, 오류 코드 |
-| [코드 체계도](docs/ARCHITECTURE.md) | 파일 · 함수 구성, ISR과 loop(), 상태 전이, 강의 기법 사용 위치 |
-| [사용 설명서](docs/USER_GUIDE.md) | 업로드, 프로그램 실행, 한 판 조작 순서, 게임 종료 조건, 예외 상황, 문제 해결 |
+| PlatformIO 프로젝트 | [`platformio.ini`](platformio.ini), [`src/`](src), [`include/`](include) |
+| PC 프로그램 | [`tools/heist_cli.py`](tools/heist_cli.py) (점검용 명령줄 도구), 경비원 대시보드 (추가 예정) |
+| 개발 과정 | 기능 단위로 나눈 커밋 기록 |
+
+### 2) 결과보고서 항목
+
+| 보고서 항목 | 문서 | 포함 내용 |
+|---|---|---|
+| 기능 요약 | [프로젝트 개요](docs/REPORT_SUMMARY.md) | 프로젝트 목적(문제·목표), 주요 기능 목록, 요구사항 대응 |
+| 블록 다이어그램 | [블록 다이어그램](docs/images/block_diagram.png) | 입력 → UNO → 출력·구동장치, PC 연결 구조 |
+| 회로도 | [회로도](docs/images/schematic.png) · [배선용 회로도](docs/images/circuit.png) · [핀 배치](#핀-배치) | 전체 배선도, 사용 핀 번호표, 전원(USB·어댑터)과 GND 연결 |
+| UART 프로토콜 명세서 | [UART 프로토콜 명세서](docs/PROTOCOL.md) | 통신 설정(19200bps, 8비트, 짝수 패리티, 스톱비트 1), 패킷 구조, 명령·응답 목록, 오류 처리 |
+| 코드 체계도 | [코드 체계도](docs/ARCHITECTURE.md) | 파일·함수 구성, ISR과 loop()의 관계, 상태 전이(FSM), 강의 기법 사용 위치 |
+| 사용 설명서 | [사용 설명서](docs/USER_GUIDE.md) | 준비물, 업로드 방법, PC 프로그램 실행, 조작 순서, 문제 해결 |
 
 ## 폴더 구성
 
@@ -103,7 +117,7 @@ src/main.cpp         setup / loop
 src/hw.cpp           센서·액추에이터·ISR (하드웨어 계층)
 src/game.cpp         게임 상태 머신 (FSM)
 src/protocol.cpp     패킷 수신 상태 머신, 응답·이벤트 송신
-docs/                문서와 그림 (위 '문서' 표 참고)
+docs/                문서와 그림 (위 '문서' 참고)
 tools/heist_cli.py   점검용 명령줄 도구
 ```
 
