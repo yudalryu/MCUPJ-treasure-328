@@ -89,7 +89,7 @@ python tools/heist_cli.py COM5
 
 | 문서 | 내용 |
 |---|---|
-| [보고서 요약](docs/REPORT_SUMMARY.md) | 제목, 세계관, 기획 배경, 기능, 목표, 요구사항 대응 |
+| [프로젝트 개요](docs/REPORT_SUMMARY.md) | 제목·세계관, 문제, 기능, 의미, 목표, 요구사항 대응 |
 | [UART 프로토콜 명세서](docs/PROTOCOL.md) | 통신 설정, 패킷 구조, 명령 · 응답 · 이벤트, 오류 코드 |
 | [코드 체계도](docs/ARCHITECTURE.md) | 파일 · 함수 구성, ISR과 loop(), 상태 전이, 강의 기법 사용 위치 |
 | [사용 설명서](docs/USER_GUIDE.md) | 업로드, 프로그램 실행, 한 판 조작 순서, 게임 종료 조건, 예외 상황, 문제 해결 |
