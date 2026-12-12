@@ -12,8 +12,6 @@
 #include "protocol.h"
 #include "config.h"
 
-using Game::State;
-
 // === 설정 (PC에서 SET_CONFIG로 바꿀 수 있는 값) ===
 
 static uint16_t cfgTimeLimitS  = DEFAULT_TIME_LIMIT_S;
@@ -24,7 +22,7 @@ static uint8_t  cfgDialTol     = DEFAULT_DIAL_TOL;
 
 // === 게임 전체 ===
 
-static State    state = Game::ST_IDLE;
+static GameState    state = ST_IDLE;
 static uint32_t stateStartMs = 0;    // 지금 상태에 들어온 시각
 static uint32_t gameStartMs = 0;     // 제한 시간을 재기 시작한 시각
 static uint8_t  strikes = 0;         // 받은 경고 수
@@ -134,14 +132,14 @@ static void updateSong() {
 
   if (songIndex >= songLength) {      // 끝까지 다 재생했으면 멈춤
     song = nullptr;
-    Hw::silence();
+    hw_silence();
     return;
   }
 
   Note n = song[songIndex];
   songIndex++;
-  if (n.freq == 0) Hw::silence();
-  else             Hw::tone(n.freq);
+  if (n.freq == 0) hw_silence();
+  else             hw_tone(n.freq);
   nextNoteMs = millis() + n.ms;
 }
 
@@ -158,16 +156,16 @@ static uint16_t distance(uint16_t a, uint16_t b) {
 }
 
 static bool inStage() {
-  return state == Game::ST_STAGE_LIGHT || state == Game::ST_STAGE_DIAL || state == Game::ST_STAGE_HOLD;
+  return state == ST_STAGE_LIGHT || state == ST_STAGE_DIAL || state == ST_STAGE_HOLD;
 }
 
 static bool isCovered() {
-  return Hw::ldr() < ldrThreshold;
+  return hw_ldr() < ldrThreshold;
 }
 
 // 가변저항 0~1023을 0~31칸으로 바꿈
 static uint8_t currentNotch() {
-  return (uint32_t)Hw::pot() * DIAL_NOTCHES / 1024;
+  return (uint32_t)hw_pot() * DIAL_NOTCHES / 1024;
 }
 
 static bool patrolWarning() {   // 순찰 예고 중 (주황 깜빡임)
@@ -187,34 +185,34 @@ static void clearSkills() {
 // === 상태 바꾸기 ===
 
 // 새 상태에 들어갈 때 해야 하는 준비(출력 초기화, 문제 만들기 등)를 하고 PC에 알린다.
-static void changeState(State next, uint8_t cause) {
+static void changeState(GameState next, uint8_t cause) {
   state = next;
   stateStartMs = millis();
   testRingOn = false;
 
   switch (next) {
-    case Game::ST_IDLE:
-      Hw::laser(false);
-      Hw::relay(false);
-      Hw::motor(0);
-      Hw::servoDeg(SERVO_LOCK_DEG);
-      Hw::statusLed(false);
+    case ST_IDLE:
+      hw_laser(false);
+      hw_relay(false);
+      hw_motor(0);
+      hw_servoDeg(SERVO_LOCK_DEG);
+      hw_statusLed(false);
       song = nullptr;
-      Hw::silence();
+      hw_silence();
       clearSkills();
       break;
 
-    case Game::ST_CALIBRATE:
+    case ST_CALIBRATE:
       strikes = 0;
       hintUsed = false;
       clearSkills();
-      Hw::laser(false);                     // 먼저 LED를 끈 상태의 밝기를 잰다
-      Hw::statusLed(true);
+      hw_laser(false);                     // 먼저 LED를 끈 상태의 밝기를 잰다
+      hw_statusLed(true);
       playSong(SND_OPENING, LEN(SND_OPENING));
       break;
 
-    case Game::ST_STAGE_LIGHT:
-      Hw::laser(true);
+    case ST_STAGE_LIGHT:
+      hw_laser(true);
       for (uint8_t i = 0; i < LIGHT_DIGITS; i++) {
         code[i] = random(1, LIGHT_MAX_DIGIT + 1);   // 1~4
       }
@@ -224,8 +222,8 @@ static void changeState(State next, uint8_t cause) {
       wasCovered = false;
       break;
 
-    case Game::ST_STAGE_DIAL: {
-      Hw::laser(false);
+    case ST_STAGE_DIAL: {
+      hw_laser(false);
       // 정답이 시작 위치와 너무 가까우면 재미없으니 6칸 이상 떨어진 곳으로 고른다
       uint8_t now = currentNotch();
       do {
@@ -233,45 +231,45 @@ static void changeState(State next, uint8_t cause) {
       } while (distance(dialAnswer, now) < 6);
       lastNotch = 255;
       dialHolding = false;
-      humStart = Hw::humX10();
-      humStartSet = Hw::dhtValid();
+      humStart = hw_humX10();
+      humStartSet = hw_dhtValid();
       break;
     }
 
-    case Game::ST_STAGE_HOLD:
+    case ST_STAGE_HOLD:
       holdTarget = random(HOLD_MIN_MM, HOLD_MAX_MM + 1);
       holding = false;
       break;
 
-    case Game::ST_VAULT_OPEN:
+    case ST_VAULT_OPEN:
       clearSkills();
-      Hw::servoDeg(SERVO_OPEN_DEG);         // 걸쇠 풀기
-      Hw::motor(MOTOR_SPIN_PWM);            // 보물 턴테이블 돌리기
-      Hw::statusLed(false);
+      hw_servoDeg(SERVO_OPEN_DEG);         // 걸쇠 풀기
+      hw_motor(MOTOR_SPIN_PWM);            // 보물 턴테이블 돌리기
+      hw_statusLed(false);
       playSong(SND_VAULT, LEN(SND_VAULT));
       break;
 
-    case Game::ST_CAUGHT:
+    case ST_CAUGHT:
       clearSkills();
       song = nullptr;                       // 사이렌을 울려야 하니 재생 중인 소리는 끊음
-      Hw::laser(false);
-      Hw::relay(true);                      // 경광등 켜기
-      Hw::statusLed(false);
+      hw_laser(false);
+      hw_relay(true);                      // 경광등 켜기
+      hw_statusLed(false);
       break;
   }
 
   uint8_t d[2] = { (uint8_t)state, cause };
-  Proto::queueEvent(Proto::EVT_STATE, d, 2);
+  proto_queueEvent(EVT_STATE, d, 2);
 }
 
 // 경고 1번. 한도에 닿으면 검거, 한 번 남았으면 다른 효과음.
 static void giveStrike(uint8_t reason) {
   strikes++;
   uint8_t d[2] = { reason, strikes };
-  Proto::queueEvent(Proto::EVT_STRIKE, d, 2);
+  proto_queueEvent(EVT_STRIKE, d, 2);
 
   if (strikes >= cfgMaxStrikes) {
-    changeState(Game::ST_CAUGHT, Game::CAUSE_AUTO);
+    changeState(ST_CAUGHT, CAUSE_AUTO);
     return;
   }
 
@@ -285,10 +283,10 @@ static void giveStrike(uint8_t reason) {
   }
 }
 
-static void clearStage(uint8_t stageNo, State next) {
-  Proto::queueEvent(Proto::EVT_STAGE, &stageNo, 1);
+static void clearStage(uint8_t stageNo, GameState next) {
+  proto_queueEvent(EVT_STAGE, &stageNo, 1);
   playSong(SND_STAGE_CLEAR, LEN(SND_STAGE_CLEAR));
-  changeState(next, Game::CAUSE_AUTO);
+  changeState(next, CAUSE_AUTO);
 }
 
 // 광신호 비밀번호를 다시 보여 주고 처음 자리부터 입력하게 함
@@ -311,14 +309,14 @@ static void runCalibrate() {
     return;
   }
   if (!ambientMeasured) {
-    ldrAmbient = Hw::ldrNow();
-    Hw::laser(true);
+    ldrAmbient = hw_ldrNow();
+    hw_laser(true);
     ambientMeasured = true;
     return;
   }
   if (t < CALIB_PHASE_MS * 2) return;
 
-  ldrLit = Hw::ldrNow();
+  ldrLit = hw_ldrNow();
   if (ldrLit > ldrAmbient) {
     ldrThreshold = ldrAmbient + (uint32_t)(ldrLit - ldrAmbient) * cfgLightMargin / 100;
   } else {
@@ -328,10 +326,10 @@ static void runCalibrate() {
   // 측정값을 PC에 알려 줌 → 대시보드에서 "조명이 너무 밝음" 같은 경고에 사용
   uint8_t d[4] = { (uint8_t)(ldrAmbient >> 8), (uint8_t)ldrAmbient,
                    (uint8_t)(ldrLit >> 8),     (uint8_t)ldrLit };
-  Proto::queueEvent(Proto::EVT_CALIB, d, 4);
+  proto_queueEvent(EVT_CALIB, d, 4);
 
   gameStartMs = millis();
-  changeState(Game::ST_STAGE_LIGHT, Game::CAUSE_AUTO);
+  changeState(ST_STAGE_LIGHT, CAUSE_AUTO);
 }
 
 // === 1단계: 광신호 해킹 ===
@@ -355,7 +353,7 @@ static void runLight(uint8_t buttons) {
       coverCounted = true;
       if (coverCount < LIGHT_MAX_COUNT) {
         coverCount++;
-        if (!isBefore(darkEndMs)) Hw::beep(1000, 25);   // 암흑 중에는 소리 없이 세야 함
+        if (!isBefore(darkEndMs)) hw_beep(1000, 25);   // 암흑 중에는 소리 없이 세야 함
       }
     }
 
@@ -363,26 +361,26 @@ static void runLight(uint8_t buttons) {
     if (!coverResetDone && coveredFor >= LIGHT_RESET_MS) {
       coverResetDone = true;
       coverCount = 0;
-      Hw::beep(400, 200);
+      hw_beep(400, 200);
     }
   }
   wasCovered = covered;
 
   // SW2를 누르면 지금 자리를 확정
-  bool confirm = (buttons & Hw::SW_CONFIRM) && !showing && coverCount > 0;
+  bool confirm = (buttons & SW_CONFIRM) && !showing && coverCount > 0;
   if (!confirm) return;
 
   if (coverCount == code[codePos]) {
     codePos++;
     coverCount = 0;
     if (codePos == LIGHT_DIGITS) {
-      clearStage(1, Game::ST_STAGE_DIAL);
+      clearStage(1, ST_STAGE_DIAL);
       return;
     }
     playSong(SND_DIGIT_OK, LEN(SND_DIGIT_OK));
   } else {
-    giveStrike(Game::REASON_LIGHT);           // 틀리면 경고 받고 처음부터 다시
-    if (state == Game::ST_STAGE_LIGHT) restartCodeInput();
+    giveStrike(REASON_LIGHT);           // 틀리면 경고 받고 처음부터 다시
+    if (state == ST_STAGE_LIGHT) restartCodeInput();
   }
 }
 
@@ -400,7 +398,7 @@ static void runDial() {
       else if (gap <= 2) freq = 1400;
       else if (gap <= 5) freq = 900;
       else               freq = 500;
-      Hw::beep(freq, 15);
+      hw_beep(freq, 15);
     }
     lastNotch = notch;
     dialHolding = false;              // 움직였으니 유지 시간은 처음부터
@@ -412,7 +410,7 @@ static void runDial() {
       dialHolding = true;
       dialHoldStartMs = millis();
     } else if (millis() - dialHoldStartMs >= DIAL_HOLD_MS) {
-      clearStage(2, Game::ST_STAGE_HOLD);
+      clearStage(2, ST_STAGE_HOLD);
       return;
     }
   } else {
@@ -420,25 +418,25 @@ static void runDial() {
   }
 
   // 입김 힌트: 습도가 시작할 때보다 4%p 넘게 오르면 정답 위치를 3초 보여 줌 (한 판에 한 번)
-  if (!Hw::dhtValid()) return;
+  if (!hw_dhtValid()) return;
   if (!humStartSet) {                 // 2단계 시작할 때 아직 값이 없었으면 지금 기준을 잡음
-    humStart = Hw::humX10();
+    humStart = hw_humX10();
     humStartSet = true;
   }
-  int16_t rise = Hw::humX10() - humStart;
+  int16_t rise = hw_humX10() - humStart;
   if (!hintUsed && rise >= BREATH_DELTA_X10) {
     hintUsed = true;
     hintEndMs = millis() + HINT_SHOW_MS;
     uint8_t d[2] = { (uint8_t)(rise >> 8), (uint8_t)rise };
-    Proto::queueEvent(Proto::EVT_HINT, d, 2);
-    Hw::beep(2400, 80);
+    proto_queueEvent(EVT_HINT, d, 2);
+    hw_beep(2400, 80);
   }
 }
 
 // === 3단계: 손 높이 유지 ===
 
 static void runHold() {
-  uint16_t d = Hw::distMm();
+  uint16_t d = hw_distMm();
   bool inRange = (d != 0) && distance(d, holdTarget) <= cfgHoldTolMm;
 
   if (!inRange) {
@@ -456,10 +454,10 @@ static void runHold() {
   uint32_t held = millis() - holdStartMs;
   if (millis() - lastHoldBeepMs >= 500) {
     lastHoldBeepMs = millis();
-    Hw::beep(800 + (held / 500) * 200, 40);
+    hw_beep(800 + (held / 500) * 200, 40);
   }
 
-  if (held >= HOLD_MS) clearStage(3, Game::ST_VAULT_OPEN);
+  if (held >= HOLD_MS) clearStage(3, ST_VAULT_OPEN);
 }
 
 // === 순찰: 예고 0.7초 → 3초 감시. 감시 중에 움직이면 경고. ===
@@ -471,8 +469,8 @@ static void runPatrol(uint8_t buttons) {
   if (!patrolWatching) {
     if (isBefore(patrolWatchStartMs)) return;
     patrolWatching = true;
-    patrolPotStart = Hw::pot();
-    patrolDistStart = Hw::distMm();
+    patrolPotStart = hw_pot();
+    patrolDistStart = hw_distMm();
   }
 
   if (!isBefore(patrolEndMs)) {       // 순찰 끝
@@ -481,33 +479,33 @@ static void runPatrol(uint8_t buttons) {
   }
 
   // 다이얼을 돌렸거나, 손 높이가 바뀌었거나, 빛을 가렸거나, SW2를 눌렀으면 적발
-  uint16_t d = Hw::distMm();
-  bool movedDial  = distance(Hw::pot(), patrolPotStart) > PATROL_POT_TOL;
+  uint16_t d = hw_distMm();
+  bool movedDial  = distance(hw_pot(), patrolPotStart) > PATROL_POT_TOL;
   bool movedHand  = d != 0 && patrolDistStart != 0 && distance(d, patrolDistStart) > PATROL_DIST_TOL;
-  bool coverLight = (state == Game::ST_STAGE_LIGHT) && isCovered();
-  bool pressedSW2 = buttons & Hw::SW_CONFIRM;
+  bool coverLight = (state == ST_STAGE_LIGHT) && isCovered();
+  bool pressedSW2 = buttons & SW_CONFIRM;
 
   if (movedDial || movedHand || coverLight || pressedSW2) {
     stopPatrol();
-    giveStrike(Game::REASON_PATROL);
+    giveStrike(REASON_PATROL);
   }
 }
 
 // === 결과 연출 ===
 
 static void runVault() {
-  if (millis() - stateStartMs >= VAULT_SPIN_MS) Hw::motor(0);   // 턴테이블은 4초만
+  if (millis() - stateStartMs >= VAULT_SPIN_MS) hw_motor(0);   // 턴테이블은 4초만
 }
 
 static void runCaught() {
   uint32_t t = millis() - stateStartMs;
   if (t >= SIREN_MS) {
-    Hw::silence();
+    hw_silence();
     return;
   }
   // 0.3초마다 800Hz ↔ 1400Hz 번갈아 → 사이렌
-  if ((t / 300) % 2 == 0) Hw::tone(800);
-  else                    Hw::tone(1400);
+  if ((t / 300) % 2 == 0) hw_tone(800);
+  else                    hw_tone(1400);
 }
 
 // === NeoPixel 링 그리기 (30ms마다) ===
@@ -516,8 +514,8 @@ static void runCaught() {
 static void drawCountdown(uint32_t elapsed, uint32_t total) {
   uint8_t filled = elapsed * NEOPIXEL_COUNT / total;
   if (filled >= NEOPIXEL_COUNT) filled = NEOPIXEL_COUNT - 1;
-  for (uint8_t i = 0; i < filled; i++) Hw::ringPixel(i, 0, 120, 0);
-  Hw::ringPixel(filled, 120, 255, 120);
+  for (uint8_t i = 0; i < filled; i++) hw_ringPixel(i, 0, 120, 0);
+  hw_ringPixel(filled, 120, 255, 120);
 }
 
 // 1단계 화면
@@ -532,11 +530,11 @@ static void drawLightStage() {
     uint8_t r = COLORS[i][0], g = COLORS[i][1], b = COLORS[i][2];
 
     if (showing) {
-      for (uint8_t k = 0; k < code[i]; k++) Hw::ringPixel(pos + k, r, g, b);
+      for (uint8_t k = 0; k < code[i]; k++) hw_ringPixel(pos + k, r, g, b);
     } else if (i < codePos) {
-      for (uint8_t k = 0; k < code[i]; k++) Hw::ringPixel(pos + k, r / 8, g / 8, b / 8);
+      for (uint8_t k = 0; k < code[i]; k++) hw_ringPixel(pos + k, r / 8, g / 8, b / 8);
     } else if (i == codePos) {
-      for (uint8_t k = 0; k < coverCount; k++) Hw::ringPixel(pos + k, 0, 0, 0, 180);
+      for (uint8_t k = 0; k < coverCount; k++) hw_ringPixel(pos + k, 0, 0, 0, 180);
     }
     pos += code[i] + 1;
   }
@@ -545,125 +543,123 @@ static void drawLightStage() {
 static void drawRing() {
   uint32_t now = millis();
   uint32_t t = now - stateStartMs;
-  Hw::ringClear();
+  hw_ringClear();
 
   // 게임 중에 우선해서 보여 줄 것: 경고 깜빡임 > 순찰 예고 > 순찰 중 > 암흑
   if (inStage()) {
     if (isBefore(flashEndMs)) {                    // 경고: 빨간 깜빡임
-      if ((now / 150) % 2) Hw::ringFill(150, 0, 0);
-      Hw::ringShow();
+      if ((now / 150) % 2) hw_ringFill(150, 0, 0);
+      hw_ringShow();
       return;
     }
     if (patrolWarning()) {                         // 순찰 예고: 주황 깜빡임
-      if ((now / 100) % 2) Hw::ringFill(120, 60, 0);
-      Hw::ringShow();
+      if ((now / 100) % 2) hw_ringFill(120, 60, 0);
+      hw_ringShow();
       return;
     }
     if (patrolWatching) {                          // 순찰 중: 빨간 점이 돎 → 움직이지 말 것
       uint8_t p = (now / 60) % NEOPIXEL_COUNT;
-      Hw::ringPixel(p, 255, 0, 0);
-      Hw::ringPixel(p + 15, 80, 0, 0);
-      Hw::ringPixel(p + 14, 20, 0, 0);
-      Hw::ringShow();
+      hw_ringPixel(p, 255, 0, 0);
+      hw_ringPixel(p + 15, 80, 0, 0);
+      hw_ringPixel(p + 14, 20, 0, 0);
+      hw_ringShow();
       return;
     }
     if (isBefore(darkEndMs)) {                     // 암흑: 링 꺼짐
-      Hw::ringShow();
+      hw_ringShow();
       return;
     }
   }
 
   switch (state) {
-    case Game::ST_IDLE: {
+    case ST_IDLE: {
       if (testRingOn) return;                      // 점검 중이면 정해 둔 색 그대로
       // 흰색이 2초 주기로 밝아졌다 어두워졌다 (숨쉬기)
       uint16_t phase = now % 2000;
       uint8_t level = (phase < 1000) ? phase / 16 : (2000 - phase) / 16;
-      Hw::ringFill(0, 0, 0, level);
+      hw_ringFill(0, 0, 0, level);
       break;
     }
 
-    case Game::ST_CALIBRATE:                       // 흰 점 하나가 돎
-      Hw::ringPixel((t / 50) % NEOPIXEL_COUNT, 0, 0, 0, 120);
+    case ST_CALIBRATE:                       // 흰 점 하나가 돎
+      hw_ringPixel((t / 50) % NEOPIXEL_COUNT, 0, 0, 0, 120);
       break;
 
-    case Game::ST_STAGE_LIGHT:
+    case ST_STAGE_LIGHT:
       drawLightStage();
       break;
 
-    case Game::ST_STAGE_DIAL:
+    case ST_STAGE_DIAL:
       if (dialHolding) {
         drawCountdown(now - dialHoldStartMs, DIAL_HOLD_MS);
       } else {
-        if (isBefore(hintEndMs)) Hw::ringPixel(dialAnswer / 2, 0, 150, 0);   // 입김 힌트: 정답 위치 초록
-        Hw::ringPixel(currentNotch() / 2, 120, 120, 0, 60);                  // 지금 다이얼 위치
+        if (isBefore(hintEndMs)) hw_ringPixel(dialAnswer / 2, 0, 150, 0);   // 입김 힌트: 정답 위치 초록
+        hw_ringPixel(currentNotch() / 2, 120, 120, 0, 60);                  // 지금 다이얼 위치
       }
       break;
 
-    case Game::ST_STAGE_HOLD:
+    case ST_STAGE_HOLD:
       if (holding) {
         drawCountdown(now - holdStartMs, HOLD_MS);
       } else {
         // 목표 높이에 가까울수록 노란 칸이 많아짐 (1cm 차이마다 한 칸씩 줄어듦)
-        uint16_t d = Hw::distMm();
+        uint16_t d = hw_distMm();
         if (d == 0) break;
         uint16_t err = distance(d, holdTarget);
         uint8_t lit = (err >= 160) ? 0 : NEOPIXEL_COUNT - err / 10;
-        for (uint8_t i = 0; i < lit; i++) Hw::ringPixel(i, 150, 80, 0);
+        for (uint8_t i = 0; i < lit; i++) hw_ringPixel(i, 150, 80, 0);
       }
       break;
 
-    case Game::ST_VAULT_OPEN: {
+    case ST_VAULT_OPEN: {
       // 무지개 여섯 색이 돌아감
       const uint8_t RAINBOW[6][3] = { {255, 0, 0}, {255, 120, 0}, {255, 255, 0},
                                       {0, 255, 0}, {0, 0, 255},  {150, 0, 255} };
       for (uint8_t i = 0; i < NEOPIXEL_COUNT; i++) {
         uint8_t c = (i + now / 100) % 6;
-        Hw::ringPixel(i, RAINBOW[c][0], RAINBOW[c][1], RAINBOW[c][2]);
+        hw_ringPixel(i, RAINBOW[c][0], RAINBOW[c][1], RAINBOW[c][2]);
       }
       break;
     }
 
-    case Game::ST_CAUGHT:                          // 빨간 점멸
-      if ((t / 250) % 2) Hw::ringFill(255, 0, 0);
+    case ST_CAUGHT:                          // 빨간 점멸
+      if ((t / 250) % 2) hw_ringFill(255, 0, 0);
       break;
   }
-  Hw::ringShow();
+  hw_ringShow();
 }
 
 // === 밖에서 부르는 함수들 ===
 
-namespace Game {
-
-void init() {
+void game_init() {
   randomSeed(analogRead(A5) ^ micros());   // 아무것도 안 꽂은 A5의 잡음으로 매번 다른 난수
   changeState(ST_IDLE, CAUSE_AUTO);
 }
 
-void update() {
-  uint8_t buttons = Hw::takeSwitches();
+void game_update() {
+  uint8_t buttons = hw_takeSwitches();
 
   // 버튼이 눌렸으면 PC에도 알림
-  if (buttons & Hw::SW_START) {
+  if (buttons & SW_START) {
     uint8_t n = 1;
-    Proto::queueEvent(Proto::EVT_SWITCH, &n, 1);
+    proto_queueEvent(EVT_SWITCH, &n, 1);
   }
-  if (buttons & Hw::SW_CONFIRM) {
+  if (buttons & SW_CONFIRM) {
     uint8_t n = 2;
-    Proto::queueEvent(Proto::EVT_SWITCH, &n, 1);
+    proto_queueEvent(EVT_SWITCH, &n, 1);
   }
 
   // SW1: 대기 중이면 시작, 결과 화면이면 대기로
-  if (buttons & Hw::SW_START) {
-    if (state == ST_IDLE) start(CAUSE_SWITCH);
-    else if (state == ST_VAULT_OPEN || state == ST_CAUGHT) reset(CAUSE_SWITCH);
+  if (buttons & SW_START) {
+    if (state == ST_IDLE) game_start(CAUSE_SWITCH);
+    else if (state == ST_VAULT_OPEN || state == ST_CAUGHT) game_reset(CAUSE_SWITCH);
   }
 
   if (inStage()) {
     // 제한 시간이 지나면 검거
     if (millis() - gameStartMs >= (uint32_t)cfgTimeLimitS * 1000) {
       uint8_t d[2] = { REASON_TIMEOUT, strikes };
-      Proto::queueEvent(Proto::EVT_STRIKE, d, 2);
+      proto_queueEvent(EVT_STRIKE, d, 2);
       changeState(ST_CAUGHT, CAUSE_AUTO);
     } else {
       runPatrol(buttons);
@@ -683,29 +679,29 @@ void update() {
   }
 
   updateSong();
-  if (Hw::ringDue()) drawRing();
+  if (hw_ringDue()) drawRing();
 }
 
-uint8_t start(uint8_t cause) {
-  if (state != ST_IDLE) return Proto::ERR_BAD_STATE;
+uint8_t game_start(uint8_t cause) {
+  if (state != ST_IDLE) return ERR_BAD_STATE;
   // 점검 명령으로 켜 둔 출력이 있을 수 있으니 정리하고 시작
-  Hw::relay(false);
-  Hw::motor(0);
-  Hw::servoDeg(SERVO_LOCK_DEG);
-  Hw::silence();
+  hw_relay(false);
+  hw_motor(0);
+  hw_servoDeg(SERVO_LOCK_DEG);
+  hw_silence();
   changeState(ST_CALIBRATE, cause);
-  return Proto::ERR_OK;
+  return ERR_OK;
 }
 
-uint8_t reset(uint8_t cause) {
+uint8_t game_reset(uint8_t cause) {
   changeState(ST_IDLE, cause);
-  return Proto::ERR_OK;
+  return ERR_OK;
 }
 
 // 순찰: 0.7초 예고 후 3초 감시
-uint8_t skillPatrol() {
-  if (!inStage()) return Proto::ERR_BAD_STATE;
-  if (isBefore(patrolReadyMs)) return Proto::ERR_COOLDOWN;
+uint8_t game_skillPatrol() {
+  if (!inStage()) return ERR_BAD_STATE;
+  if (isBefore(patrolReadyMs)) return ERR_COOLDOWN;
 
   uint32_t now = millis();
   patrolOn = true;
@@ -713,14 +709,14 @@ uint8_t skillPatrol() {
   patrolWatchStartMs = now + PATROL_WARN_MS;
   patrolEndMs = patrolWatchStartMs + PATROL_MS;
   patrolReadyMs = now + CD_PATROL_MS;
-  Hw::beep(1800, 120);
-  return Proto::ERR_OK;
+  hw_beep(1800, 120);
+  return ERR_OK;
 }
 
 // 비번 변경: 1단계면 광신호 비밀번호를, 2단계면 다이얼 정답을 바꾼다
-uint8_t skillRecode() {
-  if (state != ST_STAGE_LIGHT && state != ST_STAGE_DIAL) return Proto::ERR_BAD_STATE;
-  if (isBefore(recodeReadyMs)) return Proto::ERR_COOLDOWN;
+uint8_t game_skillRecode() {
+  if (state != ST_STAGE_LIGHT && state != ST_STAGE_DIAL) return ERR_BAD_STATE;
+  if (isBefore(recodeReadyMs)) return ERR_COOLDOWN;
 
   if (state == ST_STAGE_LIGHT) {
     for (uint8_t i = 0; i < LIGHT_DIGITS; i++) code[i] = random(1, LIGHT_MAX_DIGIT + 1);
@@ -733,101 +729,101 @@ uint8_t skillRecode() {
     dialHolding = false;
   }
   recodeReadyMs = millis() + CD_RECODE_MS;
-  return Proto::ERR_OK;
+  return ERR_OK;
 }
 
 // 암흑: 6초 동안 링 표시와 힌트 소리를 끔
-uint8_t skillDark() {
-  if (!inStage()) return Proto::ERR_BAD_STATE;
-  if (isBefore(darkReadyMs)) return Proto::ERR_COOLDOWN;
+uint8_t game_skillDark() {
+  if (!inStage()) return ERR_BAD_STATE;
+  if (isBefore(darkReadyMs)) return ERR_COOLDOWN;
 
   darkEndMs = millis() + DARK_MS;
   darkReadyMs = millis() + CD_DARK_MS;
-  return Proto::ERR_OK;
+  return ERR_OK;
 }
 
 // 설정 번호
 //   0 제한 시간(30~300초)  1 경고 한도(1~9)  2 빛 판정 기준(10~90%)
 //   3 손 높이 오차(5~50mm)  4 다이얼 오차(0~3칸)
-uint8_t setConfig(uint8_t id, uint16_t v) {
+uint8_t game_setConfig(uint8_t id, uint16_t v) {
   switch (id) {
     case 0:
-      if (v < 30 || v > 300) return Proto::ERR_OUT_OF_RANGE;
+      if (v < 30 || v > 300) return ERR_OUT_OF_RANGE;
       cfgTimeLimitS = v;
       break;
     case 1:
-      if (v < 1 || v > 9) return Proto::ERR_OUT_OF_RANGE;
+      if (v < 1 || v > 9) return ERR_OUT_OF_RANGE;
       cfgMaxStrikes = v;
       break;
     case 2:
-      if (v < 10 || v > 90) return Proto::ERR_OUT_OF_RANGE;
+      if (v < 10 || v > 90) return ERR_OUT_OF_RANGE;
       cfgLightMargin = v;
       break;
     case 3:
-      if (v < 5 || v > 50) return Proto::ERR_OUT_OF_RANGE;
+      if (v < 5 || v > 50) return ERR_OUT_OF_RANGE;
       cfgHoldTolMm = v;
       break;
     case 4:
-      if (v > 3) return Proto::ERR_OUT_OF_RANGE;
+      if (v > 3) return ERR_OUT_OF_RANGE;
       cfgDialTol = v;
       break;
     default:
-      return Proto::ERR_OUT_OF_RANGE;
+      return ERR_OUT_OF_RANGE;
   }
-  return Proto::ERR_OK;
+  return ERR_OK;
 }
 
 // 출력 장치 하나씩 움직여 보기 (배선 확인용, 대기 상태에서만)
 //   0 서보 각도(0~180)  1 모터 속도(0~255)  2 릴레이(0/1)
 //   3 부저(0=끔, 25~250 → ×10Hz)  4 링 색(0~7)  5 광신호 LED(0/1)
-uint8_t testOutput(uint8_t device, uint8_t v) {
-  if (state != ST_IDLE) return Proto::ERR_BAD_STATE;
+uint8_t game_testOutput(uint8_t device, uint8_t v) {
+  if (state != ST_IDLE) return ERR_BAD_STATE;
 
   switch (device) {
     case 0:
-      if (v > 180) return Proto::ERR_OUT_OF_RANGE;
-      Hw::servoDeg(v);
+      if (v > 180) return ERR_OUT_OF_RANGE;
+      hw_servoDeg(v);
       break;
     case 1:
-      Hw::motor(v);
+      hw_motor(v);
       break;
     case 2:
-      if (v > 1) return Proto::ERR_OUT_OF_RANGE;
-      Hw::relay(v == 1);
+      if (v > 1) return ERR_OUT_OF_RANGE;
+      hw_relay(v == 1);
       break;
     case 3:
-      if (v == 0) Hw::silence();
-      else if (v >= 25 && v <= 250) Hw::tone(v * 10);
-      else return Proto::ERR_OUT_OF_RANGE;
+      if (v == 0) hw_silence();
+      else if (v >= 25 && v <= 250) hw_tone(v * 10);
+      else return ERR_OUT_OF_RANGE;
       break;
     case 4: {
       // 0 끔, 1 빨강, 2 초록, 3 파랑, 4 노랑, 5 청록, 6 자홍, 7 흰색
       const uint8_t C[8][4] = { {0, 0, 0, 0},   {255, 0, 0, 0},   {0, 255, 0, 0}, {0, 0, 255, 0},
                                 {255, 255, 0, 0}, {0, 255, 255, 0}, {255, 0, 255, 0}, {0, 0, 0, 255} };
-      if (v > 7) return Proto::ERR_OUT_OF_RANGE;
-      Hw::ringFill(C[v][0], C[v][1], C[v][2], C[v][3]);
-      Hw::ringShow();
+      if (v > 7) return ERR_OUT_OF_RANGE;
+      hw_ringFill(C[v][0], C[v][1], C[v][2], C[v][3]);
+      hw_ringShow();
       testRingOn = (v != 0);
       break;
     }
     case 5:
-      if (v > 1) return Proto::ERR_OUT_OF_RANGE;
-      Hw::laser(v == 1);
+      if (v > 1) return ERR_OUT_OF_RANGE;
+      hw_laser(v == 1);
       break;
     default:
-      return Proto::ERR_OUT_OF_RANGE;
+      return ERR_OUT_OF_RANGE;
   }
-  return Proto::ERR_OK;
+  return ERR_OK;
 }
 
-bool laserBlockedNow() {
+bool game_laserBlockedNow() {
   return state == ST_STAGE_LIGHT && isCovered();
 }
 
 // STATUS 패킷 8바이트
 //   [0] 상태  [1] 단계(1~3, 게임 중이 아니면 0)  [2] 경고 수  [3] 경고 한도
 //   [4][5] 남은 시간(초)  [6] 쿨타임 비트  [7] 진행 중 비트
-void fillStatus(uint8_t out[8]) {
+void game_fillStatus(uint8_t out[8]) {
   uint8_t stage = 0;
   if (state == ST_STAGE_LIGHT) stage = 1;
   if (state == ST_STAGE_DIAL)  stage = 2;
@@ -859,4 +855,3 @@ void fillStatus(uint8_t out[8]) {
   out[7] = active;
 }
 
-}

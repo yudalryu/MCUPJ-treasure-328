@@ -33,12 +33,12 @@ static uint32_t lastRingMs = 0;
 
 // === 인터럽트 ===
 
-// 버튼 ISR: 채터링 제거 후 플래그만 세우고, 처리는 loop()의 Game::update()에서 한다.
+// 버튼 ISR: 채터링 제거 후 플래그만 세우고, 처리는 loop()의 game_update()에서 한다.
 static void onStartPressed() {
   uint32_t now = millis();
   if (now - lastPressMs[0] > DEBOUNCE_MS) {
     lastPressMs[0] = now;
-    swFlags |= Hw::SW_START;
+    swFlags |= SW_START;
   }
 }
 
@@ -46,7 +46,7 @@ static void onConfirmPressed() {
   uint32_t now = millis();
   if (now - lastPressMs[1] > DEBOUNCE_MS) {
     lastPressMs[1] = now;
-    swFlags |= Hw::SW_CONFIRM;
+    swFlags |= SW_CONFIRM;
   }
 }
 
@@ -70,9 +70,7 @@ static uint16_t measureDistance() {
   return us * 343UL / 2000UL;         // mm = us × 0.343 / 2 (정수 계산)
 }
 
-namespace Hw {
-
-void init() {
+void hw_init() {
   // 내부 풀업 → 누르면 LOW → FALLING 에지 인터럽트
   pinMode(PIN_SW_START, INPUT_PULLUP);
   pinMode(PIN_SW_CONFIRM, INPUT_PULLUP);
@@ -89,13 +87,13 @@ void init() {
   pinMode(PIN_LASER_LED, OUTPUT);
   pinMode(PIN_RELAY, OUTPUT);
 
-  relay(false);
-  laser(false);
-  motor(0);
-  statusLed(false);
+  hw_relay(false);
+  hw_laser(false);
+  hw_motor(0);
+  hw_statusLed(false);
 
   servo.attach(PIN_SERVO);
-  servoDeg(SERVO_LOCK_DEG);
+  hw_servoDeg(SERVO_LOCK_DEG);
 
   ring.begin();
   ring.setBrightness(NEOPIXEL_BRIGHTNESS);
@@ -108,7 +106,7 @@ void init() {
 }
 
 // 센서별로 주기가 달라서 각각 millis()로 따로 관리 (delay 없음)
-void update() {
+void hw_update() {
   uint32_t now = millis();
 
   if (now - lastAdcMs >= ADC_PERIOD_MS) {
@@ -134,11 +132,11 @@ void update() {
   }
 
   if (beepTimed && now >= beepEndMs) {
-    silence();
+    hw_silence();
   }
 }
 
-uint8_t takeSwitches() {
+uint8_t hw_takeSwitches() {
   // ISR과 동시에 접근하지 않도록 잠깐 막음
   noInterrupts();
   uint8_t flags = swFlags;
@@ -147,25 +145,25 @@ uint8_t takeSwitches() {
   return flags;
 }
 
-uint16_t pot()      { return potVal; }
-uint16_t ldr()      { return ldrVal; }
-uint16_t ldrNow()   { return analogRead(PIN_LDR); }
-uint16_t distMm()   { return distVal; }
-int16_t  tempX10()  { return tempVal; }
-int16_t  humX10()   { return humVal; }
-bool     dhtValid() { return dhtOk; }
+uint16_t hw_pot()      { return potVal; }
+uint16_t hw_ldr()      { return ldrVal; }
+uint16_t hw_ldrNow()   { return analogRead(PIN_LDR); }
+uint16_t hw_distMm()   { return distVal; }
+int16_t  hw_tempX10()  { return tempVal; }
+int16_t  hw_humX10()   { return humVal; }
+bool     hw_dhtValid() { return dhtOk; }
 
-void laser(bool on)     { digitalWrite(PIN_LASER_LED, on ? HIGH : LOW); }
-void relay(bool on)     { digitalWrite(PIN_RELAY, on ? RELAY_ON_LEVEL : RELAY_OFF_LEVEL); }
-void statusLed(bool on) { digitalWrite(PIN_STATUS_LED, on ? HIGH : LOW); }
+void hw_laser(bool on)     { digitalWrite(PIN_LASER_LED, on ? HIGH : LOW); }
+void hw_relay(bool on)     { digitalWrite(PIN_RELAY, on ? RELAY_ON_LEVEL : RELAY_OFF_LEVEL); }
+void hw_statusLed(bool on) { digitalWrite(PIN_STATUS_LED, on ? HIGH : LOW); }
 
-void servoDeg(uint8_t deg) {
+void hw_servoDeg(uint8_t deg) {
   if (deg > 180) deg = 180;
   servo.write(deg);
 }
 
 // 턴테이블은 한 방향만 돌면 돼서 정방향/정지만 구현
-void motor(uint8_t pwm) {
+void hw_motor(uint8_t pwm) {
   if (pwm == 0) {
     digitalWrite(PIN_MOTOR_IN1, LOW);
     digitalWrite(PIN_MOTOR_IN2, LOW);
@@ -179,13 +177,13 @@ void motor(uint8_t pwm) {
 
 // === 부저: Timer2를 CTC 모드로 직접 설정 ===
 
-// tone() 대신 직접 구현한 이유: Servo가 Timer1을 쓰고, 효과음 재생 중에도
+// hw_tone() 대신 직접 구현한 이유: Servo가 Timer1을 쓰고, 효과음 재생 중에도
 // 다른 처리가 멈추지 않게 하려고.
 //   OCR2A = F_CPU / (2 × 128 × f) − 1   (토글이라 ×2, 분주비 128)
 //   예) 1000Hz → 61.   OCR2A가 8비트라 약 245Hz가 최저음.
-void tone(uint16_t freqHz) {
+void hw_tone(uint16_t freqHz) {
   if (freqHz < 250) {
-    silence();
+    hw_silence();
     return;
   }
   uint32_t ocr = F_CPU / (2UL * 128UL * freqHz) - 1;
@@ -200,13 +198,13 @@ void tone(uint16_t freqHz) {
   interrupts();
 }
 
-void beep(uint16_t freqHz, uint16_t ms) {
-  tone(freqHz);
+void hw_beep(uint16_t freqHz, uint16_t ms) {
+  hw_tone(freqHz);
   beepEndMs = millis() + ms;
   beepTimed = true;
 }
 
-void silence() {
+void hw_silence() {
   TIMSK2 &= ~_BV(OCIE2A);   // 인터럽트 끄기
   TCCR2B = 0;               // 타이머 멈춤
   PORTD &= ~_BV(PD4);       // 부저 핀은 LOW로
@@ -216,21 +214,20 @@ void silence() {
 // === NeoPixel 링 ===
 
 // show()가 약 0.6ms 인터럽트를 끄므로 UART 수신 보호를 위해 30ms에 한 번만 갱신
-bool ringDue() { return millis() - lastRingMs >= 30; }
+bool hw_ringDue() { return millis() - lastRingMs >= 30; }
 
-void ringClear() { ring.clear(); }
+void hw_ringClear() { ring.clear(); }
 
-void ringPixel(uint8_t i, uint8_t r, uint8_t g, uint8_t b, uint8_t w) {
+void hw_ringPixel(uint8_t i, uint8_t r, uint8_t g, uint8_t b, uint8_t w) {
   ring.setPixelColor(i % NEOPIXEL_COUNT, ring.Color(r, g, b, w));   // 16 이상은 한 바퀴 돌아서
 }
 
-void ringFill(uint8_t r, uint8_t g, uint8_t b, uint8_t w) {
+void hw_ringFill(uint8_t r, uint8_t g, uint8_t b, uint8_t w) {
   ring.fill(ring.Color(r, g, b, w));
 }
 
-void ringShow() {
+void hw_ringShow() {
   lastRingMs = millis();
   ring.show();
 }
 
-}

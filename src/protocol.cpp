@@ -23,7 +23,7 @@ static uint8_t  rxLen = 0;
 static uint8_t  rxCount = 0;          // DATA를 몇 바이트 받았는지
 static uint8_t  rxChk = 0;            // 받으면서 계산한 XOR
 static bool     rxChkOk = true;
-static uint8_t  rxData[Proto::MAX_LEN];
+static uint8_t  rxData[MAX_LEN];
 static uint32_t rxLastByteMs = 0;
 
 // === 이벤트 큐 (원형 버퍼, 최대 7개) ===
@@ -44,12 +44,12 @@ static uint16_t streamIntervalMs = 200;
 static uint32_t streamLastMs = 0;
 
 static void sendAck(uint8_t cmd) {
-  Proto::sendPacket(Proto::RSP_ACK, &cmd, 1);
+  proto_sendPacket(RSP_ACK, &cmd, 1);
 }
 
 static void sendNak(uint8_t cmd, uint8_t err) {
   uint8_t d[2] = { cmd, err };
-  Proto::sendPacket(Proto::RSP_NAK, d, 2);
+  proto_sendPacket(RSP_NAK, d, 2);
 }
 
 // === 명령 실행 ===
@@ -59,47 +59,47 @@ static void sendNak(uint8_t cmd, uint8_t err) {
 static void runCommand(uint8_t cmd, const uint8_t* d, uint8_t len) {
   uint8_t needLen;
   switch (cmd) {
-    case Proto::CMD_SET_CONFIG:  needLen = 3; break;
-    case Proto::CMD_SET_STREAM:  needLen = 2; break;
-    case Proto::CMD_TEST_OUTPUT: needLen = 2; break;
-    case Proto::CMD_PING:
-    case Proto::CMD_GET_STATUS:
-    case Proto::CMD_GAME_START:
-    case Proto::CMD_GAME_RESET:
-    case Proto::CMD_SKILL_PATROL:
-    case Proto::CMD_SKILL_RECODE:
-    case Proto::CMD_SKILL_DARK:  needLen = 0; break;
+    case CMD_SET_CONFIG:  needLen = 3; break;
+    case CMD_SET_STREAM:  needLen = 2; break;
+    case CMD_TEST_OUTPUT: needLen = 2; break;
+    case CMD_PING:
+    case CMD_GET_STATUS:
+    case CMD_GAME_START:
+    case CMD_GAME_RESET:
+    case CMD_SKILL_PATROL:
+    case CMD_SKILL_RECODE:
+    case CMD_SKILL_DARK:  needLen = 0; break;
     default:
-      sendNak(cmd, Proto::ERR_UNKNOWN_CMD);
+      sendNak(cmd, ERR_UNKNOWN_CMD);
       return;
   }
   if (len != needLen) {
-    sendNak(cmd, Proto::ERR_LEN_MISMATCH);
+    sendNak(cmd, ERR_LEN_MISMATCH);
     return;
   }
 
-  uint8_t result = Proto::ERR_OK;
+  uint8_t result = ERR_OK;
   switch (cmd) {
-    case Proto::CMD_PING:
+    case CMD_PING:
       break;
-    case Proto::CMD_GET_STATUS:
-      Proto::sendStatus();          // 이 명령만 ACK 대신 STATUS로 답한다
+    case CMD_GET_STATUS:
+      proto_sendStatus();          // 이 명령만 ACK 대신 STATUS로 답한다
       return;
-    case Proto::CMD_GAME_START:   result = Game::start(Game::CAUSE_PC); break;
-    case Proto::CMD_GAME_RESET:   result = Game::reset(Game::CAUSE_PC); break;
-    case Proto::CMD_SKILL_PATROL: result = Game::skillPatrol(); break;
-    case Proto::CMD_SKILL_RECODE: result = Game::skillRecode(); break;
-    case Proto::CMD_SKILL_DARK:   result = Game::skillDark(); break;
-    case Proto::CMD_SET_CONFIG:
-      result = Game::setConfig(d[0], (d[1] << 8) | d[2]);
+    case CMD_GAME_START:   result = game_start(CAUSE_PC); break;
+    case CMD_GAME_RESET:   result = game_reset(CAUSE_PC); break;
+    case CMD_SKILL_PATROL: result = game_skillPatrol(); break;
+    case CMD_SKILL_RECODE: result = game_skillRecode(); break;
+    case CMD_SKILL_DARK:   result = game_skillDark(); break;
+    case CMD_SET_CONFIG:
+      result = game_setConfig(d[0], (d[1] << 8) | d[2]);
       break;
-    case Proto::CMD_TEST_OUTPUT:
-      result = Game::testOutput(d[0], d[1]);
+    case CMD_TEST_OUTPUT:
+      result = game_testOutput(d[0], d[1]);
       break;
-    case Proto::CMD_SET_STREAM:
+    case CMD_SET_STREAM:
       // d[0]: 0 끄기 / 1 켜기,  d[1]: 간격 ×10ms (10~100 → 100~1000ms)
       if (d[0] > 1 || d[1] < 10 || d[1] > 100) {
-        result = Proto::ERR_OUT_OF_RANGE;
+        result = ERR_OUT_OF_RANGE;
       } else {
         streamOn = d[0];
         streamIntervalMs = d[1] * 10;
@@ -107,18 +107,16 @@ static void runCommand(uint8_t cmd, const uint8_t* d, uint8_t len) {
       break;
   }
 
-  if (result == Proto::ERR_OK) sendAck(cmd);
+  if (result == ERR_OK) sendAck(cmd);
   else                         sendNak(cmd, result);
 }
 
-namespace Proto {
-
-void init() {
+void proto_init() {
   Serial.begin(UART_BAUD, UART_CONFIG);
 }
 
 // 들어온 바이트를 하나씩 보면서 패킷을 완성한다.
-void poll() {
+void proto_poll() {
   // 패킷을 받는 도중 50ms 넘게 다음 바이트가 안 오면 그 패킷은 버린다
   if (rxStep != WAIT_STX && millis() - rxLastByteMs > RX_TIMEOUT_MS) {
     sendNak(rxCmd, ERR_TIMEOUT);
@@ -180,7 +178,7 @@ void poll() {
   }
 }
 
-void sendPacket(uint8_t cmd, const uint8_t* data, uint8_t len) {
+void proto_sendPacket(uint8_t cmd, const uint8_t* data, uint8_t len) {
   uint8_t chk = cmd ^ len;
   Serial.write(STX);
   Serial.write(cmd);
@@ -193,14 +191,14 @@ void sendPacket(uint8_t cmd, const uint8_t* data, uint8_t len) {
   Serial.write(ETX);
 }
 
-void sendStatus() {
+void proto_sendStatus() {
   uint8_t d[8];
-  Game::fillStatus(d);
-  sendPacket(RSP_STATUS, d, 8);
+  game_fillStatus(d);
+  proto_sendPacket(RSP_STATUS, d, 8);
 }
 
 // 이벤트를 큐에 넣는다. 큐가 꽉 차면 새 이벤트는 버린다.
-void queueEvent(uint8_t cmd, const uint8_t* data, uint8_t len) {
+void proto_queueEvent(uint8_t cmd, const uint8_t* data, uint8_t len) {
   uint8_t next = (qHead + 1) % QUEUE_SIZE;
   if (next == qTail) return;
   if (len > sizeof(queue[0].data)) len = sizeof(queue[0].data);
@@ -211,24 +209,24 @@ void queueEvent(uint8_t cmd, const uint8_t* data, uint8_t len) {
   qHead = next;
 }
 
-void flushEvents() {
+void proto_flushEvents() {
   while (qTail != qHead) {
-    sendPacket(queue[qTail].cmd, queue[qTail].data, queue[qTail].len);
+    proto_sendPacket(queue[qTail].cmd, queue[qTail].data, queue[qTail].len);
     qTail = (qTail + 1) % QUEUE_SIZE;
   }
 }
 
 // 센서 스트림: [가변저항(2), 조도(2), 거리mm(2), 온도×10(2), 습도×10(2), 빛 가려짐(1)]
-void streamTick() {
+void proto_streamTick() {
   if (!streamOn) return;
   if (millis() - streamLastMs < streamIntervalMs) return;
   streamLastMs = millis();
 
-  uint16_t pot  = Hw::pot();
-  uint16_t ldr  = Hw::ldr();
-  uint16_t dist = Hw::distMm();
-  int16_t  temp = Hw::tempX10();
-  int16_t  hum  = Hw::humX10();
+  uint16_t pot  = hw_pot();
+  uint16_t ldr  = hw_ldr();
+  uint16_t dist = hw_distMm();
+  int16_t  temp = hw_tempX10();
+  int16_t  hum  = hw_humX10();
 
   uint8_t d[11];
   d[0] = pot >> 8;   d[1] = pot;
@@ -236,8 +234,7 @@ void streamTick() {
   d[4] = dist >> 8;  d[5] = dist;
   d[6] = temp >> 8;  d[7] = temp;
   d[8] = hum >> 8;   d[9] = hum;
-  d[10] = Game::laserBlockedNow() ? 1 : 0;   // 대시보드 CCTV에 "빛 가려짐" 표시용
-  sendPacket(RSP_SENSOR, d, 11);
+  d[10] = game_laserBlockedNow() ? 1 : 0;   // 대시보드 CCTV에 "빛 가려짐" 표시용
+  proto_sendPacket(RSP_SENSOR, d, 11);
 }
 
-}

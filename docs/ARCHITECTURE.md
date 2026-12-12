@@ -4,33 +4,35 @@
 
 ```
 src/main.cpp        setup(), loop()                         진입점, 실행 순서만 담당
-src/hw.cpp          Hw::init/update, 센서 읽기, 출력 함수     하드웨어 계층 (핀·레지스터는 여기서만 다룸)
+src/hw.cpp          hw_init/hw_update, 센서 읽기, 출력 함수   하드웨어 계층 (핀·레지스터는 여기서만 다룸)
                     ISR: onStartPressed(INT0), onConfirmPressed(INT1), TIMER2_COMPA_vect
-src/game.cpp        Game::init/update, start/reset,          게임 상태 머신
-                    skillPatrol/skillRecode/skillDark,
-                    setConfig, testOutput, fillStatus
+src/game.cpp        game_init/update, game_start/reset,      게임 상태 머신
+                    game_skillPatrol/skillRecode/skillDark,
+                    game_setConfig, game_testOutput, game_fillStatus
                     (내부) changeState, giveStrike, runCalibrate, runLight, runDial, runHold,
                     runPatrol, drawRing, playSong/updateSong
-src/protocol.cpp    Proto::poll, runCommand, sendPacket,       UART 패킷 수신·해석·응답·이벤트 큐
-                    queueEvent, flushEvents, streamTick
+src/protocol.cpp    proto_poll, runCommand, proto_sendPacket,  UART 패킷 수신·해석·응답·이벤트 큐
+                    proto_queueEvent, proto_flushEvents, proto_streamTick
 include/config.h    핀 번호, 통신 설정, 센서 주기, 게임 기본값 (배선·난이도는 이 파일만 고침)
-include/hw.h        Hw:: 센서 읽기·출력 함수 선언, 버튼 비트(SW_START, SW_CONFIRM)
-include/protocol.h  Proto:: 패킷 구조, CMD·응답·이벤트 코드, NAK 오류 코드
-include/game.h      Game:: 상태·원인·경고 사유 코드, 게임 진행·스킬 함수 선언
+include/hw.h        hw_ 접두사 함수: 센서 읽기·출력 함수 선언, 버튼 비트(SW_START, SW_CONFIRM)
+include/protocol.h  proto_ 접두사 함수, 패킷 구조, CMD·응답·이벤트 코드, NAK 오류 코드
+include/game.h      game_ 접두사 함수, 상태·원인·경고 사유 코드, 게임 진행·스킬 함수 선언
 ```
 
-**계층 구조**: `protocol` → `game` → `hw` 방향으로만 호출한다. 게임 로직은 핀 번호를 모르고 `Hw::` 함수만 쓰므로, 배선이 바뀌어도 `config.h`만 고치면 된다.
+**이름 규칙**: 함수 이름 앞에 모듈 접두사(`hw_`, `proto_`, `game_`)를 붙여 어느 파일의 함수인지 바로 알 수 있게 했다. 파일 안에서만 쓰는 함수와 변수는 `static`으로 숨겼다.
+
+**계층 구조**: `protocol` → `game` → `hw` 방향으로만 호출한다. 게임 로직은 핀 번호를 모르고 `hw_`로 시작하는 함수만 쓰므로, 배선이 바뀌어도 `config.h`만 고치면 된다.
 
 ## 2. ISR과 loop()의 관계
 
 ```
  [인터럽트 영역]                          [loop() 영역, 반복]
- INT0  (SW1 하강 에지) ─┐                 ① Proto::poll()        수신 바이트 → 패킷 → 명령 실행 → ACK/NAK 즉시 송신
- INT1  (SW2 하강 에지) ─┼─▶ swFlags  ──▶  ② Hw::update()         ADC 20ms, 초음파 60ms, DHT22 2s 주기 샘플링
-       채터링 제거 후 플래그만 세움       ③ Game::update()       Hw::takeSwitches()로 플래그 회수 → 상태별 처리 → 링 그리기
-                                          ④ Proto::flushEvents() 게임이 쌓은 이벤트 송신 (항상 응답 뒤)
- TIMER2_COMPA_vect ──▶ 부저 핀(PD4) 토글  ⑤ Proto::streamTick()  센서 스트림 주기 송신
-       (Game이 Hw::tone()으로 주파수만 설정)
+ INT0  (SW1 하강 에지) ─┐                 ① proto_poll()         수신 바이트 → 패킷 → 명령 실행 → ACK/NAK 즉시 송신
+ INT1  (SW2 하강 에지) ─┼─▶ swFlags  ──▶  ② hw_update()          ADC 20ms, 초음파 60ms, DHT22 2s 주기 샘플링
+       채터링 제거 후 플래그만 세움       ③ game_update()        hw_takeSwitches()로 플래그 회수 → 상태별 처리 → 링 그리기
+                                          ④ proto_flushEvents() 게임이 쌓은 이벤트 송신 (항상 응답 뒤)
+ TIMER2_COMPA_vect ──▶ 부저 핀(PD4) 토글  ⑤ proto_streamTick()   센서 스트림 주기 송신
+       (game.cpp가 hw_tone()으로 주파수만 설정)
  USART RX (Arduino 코어) ──▶ 수신 버퍼 ──▶ ①에서 읽음
 ```
 
@@ -63,10 +65,10 @@ SW1은 대기 상태에서는 시작, 결과 상태(5·6)에서는 초기화로�
 | 기법 | 사용 위치 | 하는 일 |
 |---|---|---|
 | 외부 인터럽트 | `hw.cpp` `onStartPressed`, `onConfirmPressed` (INT0/INT1) | 스위치 입력, ISR 안에서 채터링 제거 |
-| 타이머 (레지스터 직접) | `hw.cpp` `Hw::tone`, `ISR(TIMER2_COMPA_vect)` | Timer2 CTC 모드, 분주비 128, `OCR2A = F_CPU/(2·128·f) − 1`로 부저 주파수 생성 |
+| 타이머 (레지스터 직접) | `hw.cpp` `hw_tone`, `ISR(TIMER2_COMPA_vect)` | Timer2 CTC 모드, 분주비 128, `OCR2A = F_CPU/(2·128·f) − 1`로 부저 주파수 생성 |
 | 타이머 (라이브러리) | Servo (Timer1), `millis()` (Timer0) | 서보 50Hz PWM, 비차단 시간 판단 |
-| PWM | `Hw::motor` (`analogWrite` D5, Timer0) | TB6612 모터 속도 |
-| ADC | `Hw::update` A0, A1 | 다이얼(가변저항), 광신호(조도센서 전압 분배) |
+| PWM | `hw_motor` (`analogWrite` D5, Timer0) | TB6612 모터 속도 |
+| ADC | `hw_update` A0, A1 | 다이얼(가변저항), 광신호(조도센서 전압 분배) |
 | UART | `protocol.cpp` | 19200 8E1, LEN 기반 수신 상태 머신, XOR 체크섬 |
 
 **타이머 충돌 정리**: Timer0 = millis·모터 PWM(D5), Timer1 = 서보(D9, D10 PWM 사용 불가), Timer2 = 부저(D3, D11 PWM 사용 불가). 그래서 모터는 D5, 부저는 D4에 연결했다.

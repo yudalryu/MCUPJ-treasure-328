@@ -12,8 +12,6 @@
 #pragma once
 #include <Arduino.h>
 
-namespace Proto {
-
 const uint8_t  STX = 0x02;
 const uint8_t  ETX = 0x03;
 const uint8_t  MAX_LEN = 16;
@@ -55,12 +53,11 @@ const uint8_t ERR_BAD_STATE    = 0x07;  // 지금은 할 수 없는 명령 (예:
 const uint8_t ERR_COOLDOWN     = 0x08;  // 스킬 쿨타임 중
 const uint8_t ERR_TIMEOUT      = 0x09;  // 패킷이 중간에 끊김
 
-void init();
-void poll();          // 들어온 바이트 처리 (loop에서 계속 호출)
-void flushEvents();   // 모아 둔 이벤트 보내기
-void streamTick();    // 센서 스트림 보내기
-void sendPacket(uint8_t cmd, const uint8_t* data, uint8_t len);
-void sendStatus();
-void queueEvent(uint8_t cmd, const uint8_t* data, uint8_t len);
+void proto_init();
+void proto_poll();          // 들어온 바이트 처리 (loop에서 계속 호출)
+void proto_flushEvents();   // 모아 둔 이벤트 보내기
+void proto_streamTick();    // 센서 스트림 보내기
+void proto_sendPacket(uint8_t cmd, const uint8_t* data, uint8_t len);
+void proto_sendStatus();
+void proto_queueEvent(uint8_t cmd, const uint8_t* data, uint8_t len);
 
-}

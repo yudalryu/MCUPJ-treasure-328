@@ -13,16 +13,16 @@
 #include "game.h"
 
 void setup() {
-  Proto::init();        // UART 19200bps, 8E1
-  Hw::init();           // 핀, 인터럽트, 서보, 링, 온습도 센서
-  Game::init();         // 대기 상태에서 시작
-  Proto::sendStatus();  // 켜지자마자 현재 상태를 PC에 한 번 알림
+  proto_init();        // UART 19200bps, 8E1
+  hw_init();           // 핀, 인터럽트, 서보, 링, 온습도 센서
+  game_init();         // 대기 상태에서 시작
+  proto_sendStatus();  // 켜지자마자 현재 상태를 PC에 한 번 알림
 }
 
 void loop() {
-  Proto::poll();        // 1. PC 명령을 받아 실행하고 바로 응답
-  Hw::update();         // 2. 센서를 정해진 주기마다 읽음
-  Game::update();       // 3. 버튼 처리 + 게임 진행
-  Proto::flushEvents(); // 4. 게임에서 생긴 이벤트를 PC로 (항상 응답보다 뒤)
-  Proto::streamTick();  // 5. 센서 스트림
+  proto_poll();        // 1. PC 명령을 받아 실행하고 바로 응답
+  hw_update();         // 2. 센서를 정해진 주기마다 읽음
+  game_update();       // 3. 버튼 처리 + 게임 진행
+  proto_flushEvents(); // 4. 게임에서 생긴 이벤트를 PC로 (항상 응답보다 뒤)
+  proto_streamTick();  // 5. 센서 스트림
 }

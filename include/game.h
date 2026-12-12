@@ -8,10 +8,8 @@
 #pragma once
 #include <Arduino.h>
 
-namespace Game {
-
 // 상태 번호 (EVT_STATE, STATUS로 PC에 그대로 전달됨)
-enum State {
+enum GameState {
   ST_IDLE        = 0,  // 대기
   ST_CALIBRATE   = 1,  // 광센서 보정
   ST_STAGE_LIGHT = 2,  // 1단계 광신호 해킹
@@ -31,19 +29,18 @@ const uint8_t REASON_LIGHT   = 1;  // 광신호를 틀리게 입력
 const uint8_t REASON_PATROL  = 2;  // 순찰 중에 움직임
 const uint8_t REASON_TIMEOUT = 3;  // 시간 초과
 
-void init();
-void update();   // loop()에서 계속 호출
+void game_init();
+void game_update();   // loop()에서 계속 호출
 
-// PC 명령이 부르는 함수들. 성공하면 Proto::ERR_OK, 아니면 오류 코드를 돌려준다.
-uint8_t start(uint8_t cause);
-uint8_t reset(uint8_t cause);
-uint8_t skillPatrol();
-uint8_t skillRecode();
-uint8_t skillDark();
-uint8_t setConfig(uint8_t id, uint16_t value);
-uint8_t testOutput(uint8_t device, uint8_t value);
+// PC 명령이 부르는 함수들. 성공하면 ERR_OK, 아니면 오류 코드를 돌려준다.
+uint8_t game_start(uint8_t cause);
+uint8_t game_reset(uint8_t cause);
+uint8_t game_skillPatrol();
+uint8_t game_skillRecode();
+uint8_t game_skillDark();
+uint8_t game_setConfig(uint8_t id, uint16_t value);
+uint8_t game_testOutput(uint8_t device, uint8_t value);
 
-void fillStatus(uint8_t out[8]);   // STATUS 패킷 내용 채우기
-bool laserBlockedNow();            // 1단계에서 지금 빛이 가려져 있는지
+void game_fillStatus(uint8_t out[8]);   // STATUS 패킷 내용 채우기
+bool game_laserBlockedNow();            // 1단계에서 지금 빛이 가려져 있는지
 
-}
