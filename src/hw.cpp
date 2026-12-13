@@ -177,12 +177,14 @@ void hw_motor(uint8_t pwm) {
 
 // === 부저: Timer2를 CTC 모드로 직접 설정 ===
 
-// hw_tone() 대신 직접 구현한 이유: Servo가 Timer1을 쓰고, 효과음 재생 중에도
-// 다른 처리가 멈추지 않게 하려고.
+// Arduino tone()을 쓰지 않고 레지스터를 직접 설정했다. 소리가 나는 동안에도
+// loop()는 멈추지 않고, 주파수 계산을 코드에서 그대로 확인할 수 있다.
 //   OCR2A = F_CPU / (2 × 128 × f) − 1   (토글이라 ×2, 분주비 128)
-//   예) 1000Hz → 61.   OCR2A가 8비트라 약 245Hz가 최저음.
+//   예) 1000Hz → 61.
+// 분주비 128: OCR2A(8비트)가 255를 넘지 않는 최저음이 244Hz라 멜로디의 247Hz까지 낼 수 있다.
+// (Timer0·1에는 128이 없고, 64면 최저음이 488Hz로 올라감)
 void hw_tone(uint16_t freqHz) {
-  if (freqHz < 250) {
+  if (freqHz < 245) {
     hw_silence();
     return;
   }
