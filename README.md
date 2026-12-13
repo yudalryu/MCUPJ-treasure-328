@@ -94,8 +94,8 @@ python tools/heist_cli.py COM5
 | 항목 | 위치 |
 |---|---|
 | PlatformIO 프로젝트 | [`platformio.ini`](platformio.ini), [`src/`](src), [`include/`](include) |
-| PC 프로그램 | [`tools/dashboard.html`](tools/dashboard.html) (경비원 대시보드, Chrome·Edge), [`tools/heist_cli.py`](tools/heist_cli.py) (점검용 명령줄 도구) |
-| 개발 과정 | 기능 단위로 나눈 커밋 기록 |
+| PC 프로그램 | [`tools/dashboard.html`](tools/dashboard.html) (경비원 대시보드, Chrome·Edge), [`tools/heist_cli.py`](tools/heist_cli.py) (점검용 명령줄 도구), [`tools/protocol_test.py`](tools/protocol_test.py) (통신 신뢰성 자동 검증) |
+| 개발 과정 | 기능 단위로 나눈 커밋 기록, [AI 활용·검증 기록](docs/AI_LOG.md) |
 
 ### 2) 결과보고서 항목
 
@@ -120,6 +120,7 @@ src/protocol.cpp     패킷 수신 상태 머신, 응답·이벤트 송신
 docs/                문서와 그림 (위 '문서' 참고)
 tools/dashboard.html 경비원 대시보드 (Web Serial)
 tools/heist_cli.py   점검용 명령줄 도구
+tools/protocol_test.py 통신 신뢰성 자동 검증 (결과: docs/test_result.md)
 ```
 
 ## 참고 자료
