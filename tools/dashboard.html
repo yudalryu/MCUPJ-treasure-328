@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TREASURE 328 · 관제실</title>
+<!--
+  TREASURE 328 경비원 대시보드
+  - Chrome / Edge에서 이 파일을 열고 [연결]을 눌러 UNO 포트를 고른다 (Web Serial API)
+  - 통신: 19200bps, 8E1, 패킷 STX|CMD|LEN|DATA|CHK|ETX  (docs/PROTOCOL.md)
+  - 주소 끝에 ?demo 를 붙이면 보드 없이 화면만 확인할 수 있다 (가짜 UNO가 패킷을 만들어 줌)
+  - 외부 라이브러리 없이 파일 하나로 동작한다
+-->
+<style>
+  /* 밝은 테마가 기본 (조명이 어두운 시연장에서도 화면이 잘 보이도록) */
+  :root {
+    --bg: #eef0f3;
+    --panel: #ffffff;
+    --panel-2: #f6f7f9;
+    --line: #e1e5ea;
+    --line-2: #cfd5dd;
+    --hover: #eceff3;
+    --text: #161b22;
+    --muted: #586170;
+    --dim: #8f99a6;
+    --gold: #d97706;
+    --gold-rgb: 217, 119, 6;
+    --on-gold: #ffffff;
+    --gold-hover: #b45309;
+    --gold-soft: rgba(217, 119, 6, .10);
+    --red: #dc2626;
+    --red-rgb: 220, 38, 38;
+    --red-soft: rgba(220, 38, 38, .10);
+    --green: #16a34a;
+    --green-rgb: 22, 163, 74;
+    --green-soft: rgba(22, 163, 74, .10);
+    /* 의미별 원색: 1단계 노랑(빛), 2단계 파랑(다이얼), 3단계 보라(초음파),
+       순찰 주황, 비번 변경 파랑, 암흑 보라 */
+    --c-y: #facc15;
+    --c-y-text: #a16207;
+    --c-b: #2563eb;
+    --c-p: #7c3aed;
+    --c-o: #ea580c;
+    --c-g: #16a34a;
+    --c-r: #dc2626;
+    --track: #c3cad3;
+    --shadow: 0 1px 2px rgba(20, 30, 45, .05);
+    --grid: rgba(20, 30, 45, .045);
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, "D2Coding", monospace;
+    --sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #0b0e13;
+    --panel: #11161d;
+    --panel-2: #151b23;
+    --line: #1f2731;
+    --line-2: #2a3340;
+    --hover: #1a212b;
+    --text: #e2e7ee;
+    --muted: #8b95a4;
+    --dim: #5a6472;
+    --gold: #f59e0b;
+    --gold-rgb: 245, 158, 11;
+    --on-gold: #1a1300;
+    --gold-hover: #fbbf24;
+    --gold-soft: rgba(245, 158, 11, .14);
+    --red: #ef4444;
+    --red-rgb: 239, 68, 68;
+    --red-soft: rgba(239, 68, 68, .16);
+    --green: #22c55e;
+    --green-rgb: 34, 197, 94;
+    --green-soft: rgba(34, 197, 94, .14);
+    --c-y: #facc15;
+    --c-y-text: #facc15;
+    --c-b: #3b82f6;
+    --c-p: #a78bfa;
+    --c-o: #f97316;
+    --c-g: #22c55e;
+    --c-r: #ef4444;
+    --track: #3a4554;
+    --shadow: none;
+    --grid: rgba(255, 255, 255, .028);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background-color: var(--bg);
+    /* 관제실 도면 느낌의 옅은 격자 */
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--text);
+    font: 14px/1.5 var(--sans);
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* === 상단 바 === */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 0 24px;
+    height: 60px;
+    border-bottom: 1px solid var(--line);
+    flex: none;
+  }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .brand b { font: 600 15px var(--mono); letter-spacing: .14em; }
+  .brand b i { font-style: normal; color: var(--gold); }
+  .brand span { color: var(--muted); font-size: 13px; }
+  nav { display: flex; gap: 4px; }
+  nav button {
+    background: none;
+    border: 0;
+    padding: 6px 14px;
+    border-radius: 6px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  nav button:hover { color: var(--text); }
+  nav button.on { background: var(--panel-2); color: var(--text); }
+  .link { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+  .pill.ok .dot { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+  .pill.bad .dot { background: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+  .pill.demo { color: var(--gold); }
+  .pill.demo .dot { background: var(--gold); }
+
+  .btn {
+    background: var(--panel-2);
+    border: 1px solid var(--line-2);
+    border-radius: 7px;
+    padding: 7px 16px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--track); background: var(--hover); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn.primary:disabled { background: var(--panel-2); border-color: var(--line-2); color: var(--muted); opacity: .6; }
+  .btn.primary { background: var(--gold); border-color: var(--gold); color: var(--on-gold); font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: var(--gold-hover); border-color: var(--gold-hover); }
+  .btn.ghost { background: none; }
+  .btn.sm { padding: 4px 10px; font-size: 13px; }
+
+  main { flex: 1; min-height: 0; padding: 20px 24px 24px; }
+  .tab { display: none; height: 100%; }
+  .tab.on { display: grid; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    min-width: 0;
+    box-shadow: var(--shadow);
+  }
+  .ph {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    min-height: 24px;
+    color: var(--muted);
+    font-size: 12.5px;
+    letter-spacing: .02em;
+  }
+  .ph .r { margin-left: auto; }
+  .badge {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    border: 1px solid var(--line-2);
+    color: var(--muted);
+  }
+  .badge.gold { color: var(--gold); border-color: rgba(var(--gold-rgb), .4); background: var(--gold-soft); }
+  .badge.red { color: var(--red); border-color: rgba(var(--red-rgb), .4); background: var(--red-soft); }
+  .badge.green { color: var(--green); border-color: rgba(var(--green-rgb), .4); background: var(--green-soft); }
+
+  /* === 관제 탭 === */
+  #tab-watch {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 16px;
+  }
+  #stateCard { grid-column: 1; grid-row: 1; transition: border-color .3s, background .3s; }
+  #stateCard.win { border-color: rgba(var(--gold-rgb), .55); background: linear-gradient(180deg, rgba(var(--gold-rgb), .08), var(--panel) 70%); }
+  #stateCard.lose { border-color: rgba(var(--red-rgb), .55); background: linear-gradient(180deg, rgba(var(--red-rgb), .08), var(--panel) 70%); }
+  .state-top { display: flex; gap: 32px; align-items: flex-start; }
+  .state-main { flex: 1; min-width: 0; }
+  .state-name { font-size: 30px; font-weight: 650; letter-spacing: -.01em; line-height: 1.2; }
+  .state-desc { color: var(--muted); margin-top: 6px; min-height: 21px; }
+  .state-side { display: flex; gap: 28px; align-items: flex-start; }
+  .metric .k { color: var(--muted); font-size: 12.5px; }
+  .metric .v { font: 500 30px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+  .metric .v.warn { color: var(--red); }
+  .bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 8px; overflow: hidden; width: 120px; }
+  .bar i { display: block; height: 100%; background: var(--gold); width: 0; transition: width .4s linear; }
+  .strikes { display: flex; gap: 6px; margin-top: 12px; }
+  .strikes i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line-2); }
+  .strikes i.on { background: var(--red); border-color: var(--red); }
+  .strikes i.flash { animation: flash .6s ease-out 2; }
+  @keyframes flash { 50% { box-shadow: 0 0 0 6px var(--red-soft); } }
+  .state-actions { display: flex; flex-direction: column; gap: 8px; }
+
+  .steps { display: flex; align-items: center; margin-top: 14px; }
+  .step { display: flex; align-items: center; gap: 10px; color: var(--dim); white-space: nowrap; }
+  .step .n {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1.5px solid var(--line-2);
+    display: grid; place-items: center;
+    font: 500 12px var(--mono);
+  }
+  .step.done { color: var(--muted); }
+  .step.done .n { border-color: var(--green); color: var(--green); }
+  .step.cur { color: var(--text); }
+  .step.cur .n { border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
+  .step.vault.done .n { border-color: var(--gold); color: var(--gold); }
+  .step.vault.fail .n { border-color: var(--red); color: var(--red); }
+  .steps .line { flex: 1; height: 2px; background: var(--line); margin: 0 14px; min-width: 20px; position: relative; overflow: hidden; border-radius: 1px; }
+  .steps .line::after { content: ""; position: absolute; inset: 0; width: 0; background: var(--green); transition: width .8s ease; }
+  .steps .line.done::after { width: 100%; }
+
+  #cctv { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; min-height: 0; }
+  .rec { display: flex; align-items: center; gap: 6px; font: 12px var(--mono); color: var(--muted); }
+  .rec i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: blink 1.6s steps(1) infinite; }
+  .rec.off i { background: var(--dim); animation: none; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .sensors { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; min-height: 0; }
+  .sensor {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    min-height: 150px;
+    transition: opacity .3s, border-color .3s;
+  }
+  .sensor.dim { opacity: .6; }
+  .sensor.focus { border-color: rgba(var(--gold-rgb), .45); }
+  .sensor .sh { display: flex; justify-content: space-between; color: var(--muted); font-size: 12.5px; }
+  .sensor .sb { flex: 1; display: flex; align-items: center; gap: 20px; min-height: 0; }
+  .big { font: 500 28px/1.1 var(--mono); font-variant-numeric: tabular-nums; }
+  .big small { font-size: 14px; color: var(--muted); margin-left: 4px; }
+  .sub { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .dial { width: 112px; height: 112px; flex: none; }
+  .lamp {
+    width: 64px; height: 64px; flex: none; border-radius: 50%;
+    border: 1.5px solid var(--line-2);
+    display: grid; place-items: center;
+    transition: background .15s, box-shadow .15s, border-color .15s;
+  }
+  .lamp i { width: 22px; height: 22px; border-radius: 50%; background: var(--dim); transition: background .15s; }
+  .lamp.lit { border-color: rgba(var(--gold-rgb), .6); box-shadow: 0 0 24px rgba(var(--gold-rgb), .25); }
+  .lamp.lit i { background: var(--gold); }
+  .scale { position: relative; height: 8px; background: var(--line); border-radius: 4px; margin-top: 14px; }
+  .scale .zone { position: absolute; top: 0; bottom: 0; background: var(--gold-soft); border-left: 1px solid rgba(var(--gold-rgb), .5); border-right: 1px solid rgba(var(--gold-rgb), .5); }
+  .scale .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--track); border-radius: 4px; transition: width .2s; }
+  .scale .mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); border-radius: 1px; transition: left .2s; }
+  .scale .tick { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--muted); }
+  .scale-l { display: flex; justify-content: space-between; color: var(--dim); font: 11px var(--mono); margin-top: 6px; }
+  .grow { flex: 1; min-width: 0; }
+  canvas.spark { width: 100%; height: 48px; display: block; margin-top: 10px; }
+
+  #side { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .skills { display: flex; flex-direction: column; gap: 10px; }
+  .skill {
+    position: relative;
+    text-align: left;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .skill:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), .5); }
+  .skill:disabled { cursor: default; }
+  .skill:disabled .t, .skill:disabled .d { opacity: .45; }
+  .skill .t { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .skill .t kbd {
+    font: 11px var(--mono); color: var(--muted);
+    border: 1px solid var(--line-2); border-radius: 4px; padding: 0 5px;
+  }
+  .skill .t .st { margin-left: auto; font: 500 12px var(--mono); color: var(--muted); }
+  .skill .t .st.gold { color: var(--gold); }
+  .skill .d { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .skill .cd { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--gold); width: 0; }
+  .skill.active { border-color: rgba(var(--gold-rgb), .6); background: linear-gradient(90deg, var(--gold-soft), var(--panel-2)); }
+
+  #feedPanel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .feed { flex: 1; overflow-y: auto; margin: 0 -6px; padding: 0 6px; min-height: 0; }
+  .feed .row { display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .feed .row:last-child { border-bottom: 0; }
+  .feed .tm { color: var(--dim); font: 12px var(--mono); padding-top: 1px; flex: none; }
+  .feed .row.gold .tx { color: var(--gold); }
+  .feed .row.red .tx { color: var(--red); }
+  .feed .row.green .tx { color: var(--green); }
+  .feed .row.muted .tx { color: var(--muted); }
+  .empty { color: var(--dim); font-size: 13px; padding: 10px 0; }
+
+  /* === 설정 탭 === */
+  #tab-config { grid-template-columns: minmax(0, 720px); align-content: start; gap: 16px; }
+  .cfg { display: grid; grid-template-columns: 170px minmax(0, 1fr) 96px 28px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .cfg:last-of-type { border-bottom: 0; }
+  .cfg .nm { font-weight: 550; }
+  .cfg .nm small { display: block; color: var(--muted); font-weight: 400; font-size: 12.5px; }
+  .cfg input[type=number] {
+    width: 100%; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 6px;
+    padding: 6px 8px; font-family: var(--mono); text-align: right;
+  }
+  .cfg .res { font: 13px var(--mono); text-align: center; }
+  .cfg .res.ok { color: var(--green); }
+  .cfg .res.no { color: var(--red); }
+  input[type=range] { width: 100%; accent-color: var(--gold); }
+  .row-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  .note { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
+
+  /* === 점검 탭 === */
+  #tab-test { grid-template-columns: 380px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
+  #testOut { grid-row: 1 / span 2; overflow-y: auto; }
+  .out { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .out:last-child { border-bottom: 0; }
+  .out .nm { color: var(--muted); font-size: 13px; }
+  .out .val { font: 12px var(--mono); color: var(--muted); }
+  .swatches { display: flex; gap: 6px; }
+  .swatches button { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line-2); cursor: pointer; padding: 0; }
+  .swatches button:hover { border-color: var(--text); }
+  .toggle { display: flex; gap: 6px; }
+  .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .stat .k { color: var(--muted); font-size: 12px; }
+  .stat .v { font: 500 20px var(--mono); }
+  .stat .v.red { color: var(--red); }
+  .rawsend { display: flex; gap: 8px; margin-top: 16px; align-items: center; flex-wrap: wrap; }
+  .rawsend input, .rawsend select {
+    background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 6px; padding: 6px 8px;
+  }
+  .rawsend input { font-family: var(--mono); }
+  #logPanel { display: flex; flex-direction: column; min-height: 0; }
+  .log { flex: 1; overflow-y: auto; font: 12px/1.7 var(--mono); min-height: 0; }
+  .log .l { display: grid; grid-template-columns: 92px 28px minmax(0, 260px) minmax(0, 1fr); gap: 12px; padding: 1px 0; }
+  .log .l .d { color: var(--dim); }
+  .log .l .dir.tx { color: var(--gold); }
+  .log .l .dir.rx { color: var(--green); }
+  .log .l .hx { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .log .l.err .ds { color: var(--red); }
+  label.chk { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; cursor: pointer; }
+  label.chk input { accent-color: var(--gold); }
+
+  /* === 연출 === */
+  .vault { width: 76px; height: 76px; flex: none; overflow: visible; }
+  .vault .frame { fill: var(--panel-2); stroke: var(--line-2); stroke-width: 1.5; transition: stroke .3s; }
+  .vault .inside { opacity: 0; transition: opacity .6s .5s; }
+  .vault .door { transform-box: view-box; transform-origin: 6px 40px; transition: transform 1.1s cubic-bezier(.6, 0, .3, 1) .4s; }
+  .vault .door circle.plate { fill: var(--panel); stroke: var(--track); stroke-width: 1.5; }
+  .vault .door circle.ring { fill: none; stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 2 3; }
+  .vault .handle { transform-box: view-box; transform-origin: 40px 40px; transition: transform 1s cubic-bezier(.5, 0, .2, 1); }
+  .vault .handle line { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+  .vault .handle circle { fill: var(--gold); }
+  .vault.open .door { transform: scaleX(.08); }
+  .vault.open .inside { opacity: 1; }
+  .vault.open .frame { stroke: var(--gold); }
+  .vault.caught .frame { stroke: var(--red); }
+  .vault.caught .handle circle { fill: var(--red); }
+  .vault.caught { animation: shake .5s ease-in-out 2; }
+  @keyframes shake { 20%, 60% { transform: translateX(-3px); } 40%, 80% { transform: translateX(3px); } }
+
+  #stateCard { position: relative; overflow: hidden; }
+  #stateCard::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%;
+    background: linear-gradient(100deg, transparent, rgba(var(--gold-rgb), .16), transparent);
+    opacity: 0; pointer-events: none;
+  }
+  #stateCard.win::after { animation: shimmer 2.4s ease-in-out 1s 3; }
+  @keyframes shimmer { 0% { left: -40%; opacity: 1; } 100% { left: 120%; opacity: 1; } }
+  .state-name.swap { animation: swap .45s ease-out; }
+  @keyframes swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .metric .v.warn { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .45; } }
+
+  /* CCTV: 연결 중에는 옅은 주사선이 위에서 아래로 지나감 */
+  #cctv { position: relative; overflow: hidden; }
+  .fx-scan, .fx-sweep, .fx-dark { position: absolute; inset: 0; pointer-events: none; border-radius: 12px; }
+  .fx-scan::before {
+    content: ""; position: absolute; left: 0; right: 0; height: 90px; top: -90px;
+    background: linear-gradient(180deg, transparent, rgba(var(--gold-rgb), .05), transparent);
+  }
+  #cctv.live .fx-scan::before { animation: scan 6s linear infinite; }
+  @keyframes scan { to { top: 100%; } }
+  /* 순찰: 탐조등이 CCTV를 훑음 */
+  .fx-sweep { opacity: 0; transition: opacity .3s; }
+  .fx-sweep::before {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 34%; left: -34%;
+    background: linear-gradient(90deg, transparent, rgba(var(--gold-rgb), .14), transparent);
+  }
+  #cctv.patrol .fx-sweep { opacity: 1; }
+  #cctv.patrol .fx-sweep::before { animation: sweep 1.25s ease-in-out infinite alternate; }
+  @keyframes sweep { from { left: -34%; } to { left: 100%; } }
+  /* 암흑: 화면이 어두워지고 신호가 끊긴 듯 깜빡임 */
+  .fx-dark { background: rgba(8, 10, 14, .0); transition: background .4s; display: grid; place-items: center; }
+  .fx-dark span { font: 600 12px var(--mono); letter-spacing: .3em; color: #e2e7ee; background: rgba(10, 12, 16, .78); padding: 6px 12px 6px 16px; border-radius: 6px; opacity: 0; transition: opacity .3s; }
+  #cctv.dark .fx-dark { background: rgba(8, 10, 14, .18); animation: flicker 2.2s steps(1) infinite; }
+  #cctv.dark .fx-dark span { opacity: 1; }
+  @keyframes flicker { 0%, 100% { opacity: 1; } 47% { opacity: .7; } 49% { opacity: 1; } 83% { opacity: .82; } }
+
+  /* 화면 가장자리 빛: 경고(빨강 한 번), 검거(사이렌), 금고 열림(금색) */
+  .fx-edge { position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: 0; }
+  .fx-edge.strike { box-shadow: inset 0 0 0 3px rgba(var(--red-rgb), .9), inset 0 0 90px rgba(var(--red-rgb), .35); animation: edge .9s ease-out; }
+  .fx-edge.siren { box-shadow: inset 0 0 0 3px rgba(var(--red-rgb), .9), inset 0 0 120px rgba(var(--red-rgb), .4); animation: siren .5s ease-in-out 10 alternate; }
+  .fx-edge.win { box-shadow: inset 0 0 0 3px rgba(var(--gold-rgb), .9), inset 0 0 120px rgba(var(--gold-rgb), .35); animation: edge 2.4s ease-out; }
+  @keyframes edge { 0% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes siren { from { opacity: .15; } to { opacity: 1; } }
+
+  /* === 원색 강조 === */
+  .mix { }
+  /* 상태 카드: 단계마다 색, 결과는 카드 전체를 칠함 */
+  #stateCard[data-s="light"] { --sc: var(--c-y); --sct: var(--c-y-text); }
+  #stateCard[data-s="dial"]  { --sc: var(--c-b); --sct: var(--c-b); }
+  #stateCard[data-s="hold"]  { --sc: var(--c-p); --sct: var(--c-p); }
+  #stateCard[data-s="calib"] { --sc: var(--gold); --sct: var(--gold); }
+  #stateCard[data-s="light"], #stateCard[data-s="dial"], #stateCard[data-s="hold"], #stateCard[data-s="calib"] {
+    border-left: 8px solid var(--sc);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--sc) 10%, var(--panel)), var(--panel) 60%);
+  }
+  #stateCard[data-s] .state-name { color: var(--sct, var(--text)); }
+  #stateCard[data-s] #timeLeft { color: var(--sct, var(--text)); }
+  #stateCard[data-s] .bar i { background: var(--sc, var(--gold)); }
+  #stateCard[data-s] .step.cur .n { background: var(--sc, var(--gold)); border-color: var(--sc, var(--gold)); color: #fff; }
+  #stateCard[data-s="light"] .step.cur .n { color: #1a1300; }
+  #stateCard[data-s] .step.cur { color: var(--sct, var(--text)); font-weight: 650; }
+  .state-name { font-size: 34px; font-weight: 800; }
+  .metric .v { font-weight: 700; }
+  #strikeNum.hot { color: var(--red); }
+  .strikes i { width: 18px; height: 18px; }
+
+  #stateCard[data-s="open"] { background: var(--c-y); border-color: var(--c-y); color: #1a1300; }
+  #stateCard[data-s="caught"] { background: var(--c-r); border-color: var(--c-r); color: #fff; }
+  #stateCard[data-s="open"] .state-desc, #stateCard[data-s="open"] .ph, #stateCard[data-s="open"] .metric .k,
+  #stateCard[data-s="open"] .step, #stateCard[data-s="open"] #timeLeft { color: rgba(26, 19, 0, .75); }
+  #stateCard[data-s="caught"] .state-desc, #stateCard[data-s="caught"] .ph, #stateCard[data-s="caught"] .metric .k,
+  #stateCard[data-s="caught"] .step, #stateCard[data-s="caught"] #timeLeft { color: rgba(255, 255, 255, .85); }
+  #stateCard[data-s="open"] .state-name { color: #1a1300; }
+  #stateCard[data-s="caught"] .state-name, #stateCard[data-s="caught"] .metric .v { color: #fff; }
+  #stateCard[data-s="caught"] .strikes i.on { background: #fff; border-color: #fff; }
+  #stateCard[data-s="caught"] .badge, #stateCard[data-s="open"] .badge { color: inherit; border-color: currentColor; }
+  #stateCard[data-s="open"] .steps .line::after { background: #1a1300; }
+  #stateCard[data-s="open"] .step.done .n { border-color: #1a1300; color: #1a1300; }
+  #stateCard[data-s="caught"] .step .n { border-color: rgba(255,255,255,.7); color: #fff; }
+  #stateCard[data-s="caught"] .steps .line { background: rgba(255,255,255,.3); }
+  #stateCard[data-s="caught"] .vault .frame, #stateCard[data-s="open"] .vault .frame { stroke: #fff; stroke-width: 3; }
+
+  /* 센서: 지금 단계 센서는 그 단계 색으로 굵게 */
+  #sLight { --fc: var(--c-y); --fct: var(--c-y-text); }
+  #sDial, #sClimate { --fc: var(--c-b); --fct: var(--c-b); }
+  #sHold { --fc: var(--c-p); --fct: var(--c-p); }
+  .sensor .sh span:last-child {
+    font-weight: 700; font-size: 11.5px; padding: 1px 8px; border-radius: 99px;
+    color: var(--fct); background: color-mix(in srgb, var(--fc) 14%, transparent);
+  }
+  #sClimate .sh span:last-child { color: var(--muted); background: none; font-weight: 500; }
+  .sensor.focus { border: 2px solid var(--fc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--fc) 16%, transparent); opacity: 1; }
+  .sensor.focus .sh span:first-child { color: var(--fct); font-weight: 700; }
+  .sensor.focus .big { color: var(--fct); font-weight: 700; }
+  #lightState.blocked { color: var(--red) !important; }
+  .lamp.lit { border-color: var(--c-y); box-shadow: 0 0 28px color-mix(in srgb, var(--c-y) 60%, transparent); }
+  .lamp.lit i { background: var(--c-y); }
+  .sensor.dim { opacity: .45; }
+
+  /* 스킬: 각자 색. 준비되면 칩이 칠해지고, 쓰는 중에는 카드 전체가 칠해짐 */
+  #skPatrol { --k: var(--c-o); }
+  #skRecode { --k: var(--c-b); }
+  #skDark { --k: var(--c-p); }
+  .skill { border-left: 5px solid var(--k); }
+  .skill:disabled { border-left-color: var(--line-2); }
+  .skill:not(:disabled) .t { color: var(--k); }
+  .skill:hover:not(:disabled) { border-color: var(--k); background: color-mix(in srgb, var(--k) 8%, var(--panel-2)); }
+  .skill .t { font-size: 15px; }
+  .skill .t .st.gold { color: #fff; background: var(--k); padding: 1px 9px; border-radius: 99px; font-weight: 700; }
+  .skill .cd { background: var(--k); height: 4px; }
+  .skill.active { background: var(--k); border-color: var(--k); }
+  .skill.active .t, .skill.active .d, .skill.active .t kbd { color: #fff !important; opacity: 1 !important; border-color: rgba(255,255,255,.6); }
+  .skill.active .t .st.gold { background: #fff; color: var(--k); }
+  #patrolBadge { background: var(--c-o); border-color: var(--c-o); color: #fff; font-weight: 700; }
+  #darkBadge { background: var(--c-p); border-color: var(--c-p); color: #fff; font-weight: 700; }
+
+  /* 순찰 탐조등과 암흑을 더 진하게 */
+  .fx-sweep::before { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c-o) 30%, transparent), transparent); }
+  #cctv.patrol { box-shadow: 0 0 0 3px var(--c-o); }
+  #cctv.dark { box-shadow: 0 0 0 3px var(--c-p); }
+  #cctv.dark .fx-dark { background: color-mix(in srgb, #0b0614 45%, transparent); }
+  .fx-dark span { font-size: 18px; padding: 10px 22px 10px 28px; background: var(--c-p); color: #fff; }
+
+  /* 기록: 종류별 색 태그 */
+  .feed .row .tag {
+    flex: none; font-size: 11px; font-weight: 700; color: #fff; background: var(--tc, var(--dim));
+    padding: 1px 7px; border-radius: 4px; height: 19px; line-height: 17px; margin-top: 1px;
+  }
+  .feed .row { --tc: var(--dim); }
+  .feed .row.green { --tc: var(--c-g); }
+  .feed .row.red { --tc: var(--c-r); }
+  .feed .row.gold { --tc: var(--gold); }
+  .feed .row.win { --tc: var(--c-y); }
+  .feed .row.win .tag { color: #1a1300; }
+  .feed .row.patrol { --tc: var(--c-o); }
+  .feed .row.recode, .feed .row.hint { --tc: var(--c-b); }
+  .feed .row.dark { --tc: var(--c-p); }
+  .feed .row.stage { --tc: var(--text); }
+  .feed .row:not(.muted) .tx { color: var(--tc); font-weight: 600; }
+  .feed .row.win .tx { color: var(--c-y-text); }
+  .feed .row.stage .tx { color: var(--text); }
+
+  /* 큰 알림: 중요한 순간에 화면 가운데 */
+  .banner {
+    position: fixed; left: 50%; top: 44%; z-index: 20; pointer-events: none;
+    transform: translate(-50%, -50%); opacity: 0;
+    padding: 22px 52px 24px; border-radius: 18px; text-align: center;
+    background: var(--bc); color: var(--bt, #fff);
+    box-shadow: 0 24px 70px color-mix(in srgb, var(--bc) 50%, transparent);
+  }
+  .banner b { display: block; font: 800 46px/1.15 var(--sans); letter-spacing: -.02em; }
+  .banner span { display: block; font-size: 16px; font-weight: 600; opacity: .9; margin-top: 6px; }
+  .banner.show { animation: bannerIn var(--bd, 1.6s) ease forwards; }
+  @keyframes bannerIn {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
+    10%  { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+    18%  { transform: translate(-50%, -50%) scale(1); }
+    85%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(.96); }
+  }
+  .fx-edge.strike { box-shadow: inset 0 0 0 8px var(--c-r), inset 0 0 180px color-mix(in srgb, var(--c-r) 45%, transparent); }
+  .fx-edge.siren  { box-shadow: inset 0 0 0 8px var(--c-r), inset 0 0 220px color-mix(in srgb, var(--c-r) 55%, transparent); }
+  .fx-edge.win    { box-shadow: inset 0 0 0 8px var(--c-y), inset 0 0 220px color-mix(in srgb, var(--c-y) 55%, transparent); }
+  .fx-edge.pass   { box-shadow: inset 0 0 0 6px var(--c-g), inset 0 0 160px color-mix(in srgb, var(--c-g) 35%, transparent); animation: edge 1s ease-out; }
+
+  /* === 안내 === */
+  .coach {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--cc, var(--gold));
+    border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .coach .ic {
+    flex: none; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--cc, var(--gold)); color: var(--ict, #fff); display: grid; place-items: center;
+    font: 800 14px var(--sans);
+  }
+  .coach .ct { font-size: 12px; font-weight: 700; color: var(--cct, var(--gold)); letter-spacing: .02em; }
+  .coach .cm { font-size: 14.5px; font-weight: 600; line-height: 1.55; margin-top: 2px; }
+  .coach .cs { color: var(--muted); font-size: 12.5px; margin-top: 4px; line-height: 1.5; }
+  .coach.swap { animation: swap .45s ease-out; }
+  .key {
+    display: inline-block; min-width: 22px; padding: 0 6px; margin: 0 1px;
+    border-radius: 5px; border: 1px solid currentColor; border-bottom-width: 2px;
+    font: 700 12.5px/19px var(--mono); text-align: center; vertical-align: 1px;
+  }
+  .key.o { color: var(--c-o); } .key.b { color: var(--c-b); } .key.p { color: var(--c-p); } .key.n { color: var(--text); }
+  .hl-y { color: var(--c-y-text); font-weight: 700; } .hl-b { color: var(--c-b); font-weight: 700; }
+  .hl-p { color: var(--c-p); font-weight: 700; } .hl-r { color: var(--c-r); font-weight: 700; }
+  .hl-g { color: var(--c-g); font-weight: 700; } .hl-o { color: var(--c-o); font-weight: 700; }
+
+  /* 게임 방법 창 */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 30; background: rgba(10, 14, 20, .45);
+    display: none; place-items: center; padding: 24px;
+  }
+  .modal-bg.on { display: grid; animation: fadeIn .2s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .modal {
+    background: var(--panel); border-radius: 16px; width: min(940px, 100%); max-height: 100%; overflow-y: auto;
+    padding: 28px 32px; box-shadow: 0 30px 80px rgba(0,0,0,.25); position: relative;
+  }
+  .modal h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
+  .modal h2 i { font-style: normal; color: var(--gold); }
+  .modal .lead { color: var(--muted); margin: 6px 0 22px; }
+  .modal .x { position: absolute; top: 18px; right: 18px; }
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .role { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; border-top: 5px solid var(--rc); }
+  .role h3 { margin: 0 0 4px; font-size: 17px; color: var(--rc); }
+  .role .goal { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .role ol, .role ul { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .role li { display: flex; gap: 10px; font-size: 13.5px; line-height: 1.5; }
+  .role li .n {
+    flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    font: 700 12px var(--mono); color: #fff; background: var(--nc);
+  }
+  .role li .n.y { color: #1a1300; }
+  .role li b { display: block; }
+  .role li small { color: var(--muted); font-size: 12.5px; }
+  .win-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .win { border-radius: 12px; padding: 12px 16px; font-size: 13.5px; font-weight: 600; }
+  .win.y { background: color-mix(in srgb, var(--c-y) 22%, transparent); }
+  .win.r { background: color-mix(in srgb, var(--c-r) 12%, transparent); }
+  .win b { display: block; font-size: 15px; }
+  .modal .foot { margin-top: 18px; color: var(--muted); font-size: 12.5px; display: flex; gap: 18px; flex-wrap: wrap; }
+
+  /* === 비율: 상태 카드는 납작하게, CCTV(UART 센서 값)를 크게 === */
+  #stateCard { padding: 12px 20px 14px; }
+  #stateCard .ph { margin-bottom: 4px; min-height: 20px; }
+  .state-top { gap: 22px; align-items: center; }
+  .vault { width: 54px; height: 54px; }
+  .state-name { font-size: 26px; }
+  .state-desc { margin-top: 2px; font-size: 13px; min-height: 0; }
+  .metric .v { font-size: 24px; }
+  .metric .k { font-size: 12px; }
+  .strikes { margin-top: 6px; }
+  .strikes i { width: 14px; height: 14px; }
+  .state-actions { flex-direction: row; }
+  .steps { margin-top: 10px; }
+  .step .n { width: 22px; height: 22px; font-size: 11px; }
+  .step { font-size: 13px; }
+
+  #cctv { padding: 16px 20px 20px; }
+  #cctv > .ph { font-size: 14px; font-weight: 700; color: var(--text); }
+  .sensors { gap: 14px; }
+  .sensor { padding: 16px 20px; }
+  .sensor .sh { font-size: 13.5px; }
+  .big { font-size: 40px; }
+  .big small { font-size: 16px; }
+  .sub { font-size: 13.5px; }
+  .dial { width: 150px; height: 150px; }
+  .lamp { width: 84px; height: 84px; }
+  .lamp i { width: 30px; height: 30px; }
+  .scale { height: 10px; }
+  canvas.spark { height: 64px; }
+
+  /* 화면 높이에 맞춰 센서 크기 조절 (노트북 720p에서도 겹치지 않게) */
+  .sensor { min-height: 0; }
+  .sensor { overflow: hidden; }
+  .big { font-size: clamp(26px, calc(4vh + 3px), 40px); }
+  .dial { width: clamp(80px, calc(50vh - 268px), 150px); height: clamp(80px, calc(50vh - 268px), 150px); }
+  .lamp { width: clamp(54px, calc(50vh - 300px), 84px); height: clamp(54px, calc(50vh - 300px), 84px); }
+  .lamp i { width: 36%; height: 36%; }
+  canvas.spark { height: clamp(26px, calc(50vh - 330px), 64px); }
+  .sensor .sb { gap: clamp(14px, 2vw, 24px); }
+
+  /* 한국어는 단어 단위로 줄바꿈 */
+  body { word-break: keep-all; overflow-wrap: break-word; }
+
+  /* 스킬 설명 글씨 키움 */
+  .skill { padding: 13px 16px; }
+  .skill .t { font-size: 16px; }
+  .skill .d { font-size: 13.5px; line-height: 1.5; color: var(--text); opacity: .75; }
+  .coach .cm { font-size: 15px; }
+  .coach .cs { font-size: 13px; color: var(--text); opacity: .7; }
+
+  /* 게임 방법 창: 글씨를 키우고 대비를 높임 */
+  .modal { width: min(1080px, 100%); padding: 32px 40px 28px; }
+  .modal h2 { font-size: 28px; }
+  .modal .lead { font-size: 16px; color: var(--text); opacity: .8; margin: 8px 0 24px; }
+  .roles { gap: 20px; }
+  .role { padding: 20px 22px; }
+  .role h3 { font-size: 21px; margin-bottom: 6px; }
+  .role .goal { font-size: 15px; color: var(--text); opacity: .8; margin-bottom: 16px; line-height: 1.6; }
+  .role ol, .role ul { gap: 14px; }
+  .role li { font-size: 16px; gap: 12px; line-height: 1.55; }
+  .role li .n { width: 28px; height: 28px; font-size: 14px; }
+  .role li b { font-size: 17px; margin-bottom: 3px; }
+  .role li small { display: block; font-size: 15px; color: var(--text); opacity: .75; line-height: 1.6; }
+  .win-row { gap: 20px; margin-top: 20px; }
+  .win { font-size: 15px; padding: 14px 20px; }
+  .win b { font-size: 18px; margin-bottom: 2px; }
+  .modal .foot { font-size: 14px; color: var(--text); opacity: .7; margin-top: 20px; }
+  .modal .key { font-size: 13px; }
+  @media (max-height: 760px) {
+    .modal { padding: 24px 32px 20px; }
+    .modal .lead { margin-bottom: 16px; }
+    .role li small { font-size: 14px; }
+    .role ol, .role ul { gap: 10px; }
+  }
+
+  /* === 하단 UART 띠: 게임 중에도 실제 패킷이 오가는 게 보이게 === */
+  footer.wire {
+    padding: 0 24px 12px; gap: 14px; align-items: center; color: var(--muted); font: 12px var(--mono);
+    white-space: nowrap; overflow: hidden;
+  }
+  .wire .spec { color: var(--dim); }
+  .wire .rate { display: flex; align-items: center; gap: 6px; min-width: 112px; }
+  .wire .rate i { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+  .wire .rate i.on { background: var(--c-g); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-g) 25%, transparent); }
+  .wire .pk { display: flex; gap: 8px; align-items: center; min-width: 0; overflow: hidden; }
+  .wire .pk b { font-weight: 700; padding: 0 6px; border-radius: 4px; color: #fff; font-size: 11px; }
+  .wire .pk.tx b { background: var(--c-o); }
+  .wire .pk.rx b { background: var(--c-g); }
+  .wire .pk.err b { background: var(--c-r); }
+  .wire .pk .hx { color: var(--text); }
+  .wire .pk .ds { color: var(--muted); font-family: var(--sans); overflow: hidden; text-overflow: ellipsis; }
+  .wire .pk.flash { animation: wireFlash .5s ease-out; }
+  @keyframes wireFlash { from { background: color-mix(in srgb, var(--c-y) 35%, transparent); } }
+  .wire .open { margin-left: auto; flex: none; }
+
+  /* FSM 번호 배지 */
+  .fsm { font: 600 11.5px var(--mono); color: var(--muted); border: 1px solid var(--line-2); border-radius: 5px; padding: 0 6px; }
+
+  /* 오류 실험 */
+  .faults { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .faults button {
+    text-align: left; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 8px;
+    padding: 7px 10px; cursor: pointer; font-size: 13px;
+  }
+  .faults button:hover:not(:disabled) { border-color: var(--c-r); }
+  .faults button:disabled { opacity: .4; cursor: default; }
+  .faults button code { display: block; font: 700 12px var(--mono); color: var(--c-r); }
+  .fault-res { margin-top: 10px; font-size: 13.5px; min-height: 22px; }
+  .fault-res .ok { color: var(--c-g); font-weight: 700; }
+  .fault-res .no { color: var(--c-r); font-weight: 700; }
+
+  /* 난이도 프리셋 */
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+
+  /* 안내 칸을 크게 */
+  #tab-watch { grid-template-columns: minmax(0, 1fr) 372px; }
+  .coach { padding: 18px 20px; gap: 14px; border-left-width: 7px; }
+  .coach .ic { width: 34px; height: 34px; font-size: 18px; }
+  .coach .ct { font-size: 14px; }
+  .coach .cm { font-size: 19px; font-weight: 700; line-height: 1.5; margin-top: 4px; white-space: nowrap; }
+  .coach .cs { font-size: 14.5px; line-height: 1.7; margin-top: 8px; white-space: nowrap; }
+  .coach .key { font-size: 13.5px; line-height: 21px; min-width: 24px; }
+  @media (max-width: 1300px) {
+    #tab-watch { grid-template-columns: minmax(0, 1fr) 340px; }
+    .coach .cm { font-size: 17px; }
+    .coach .cs { font-size: 13.5px; }
+  }
+
+  /* === 경보 게이지: 도둑이 금고에 가까워질수록 색의 채도·명도가 올라감 === */
+  .alarm { display: flex; align-items: center; gap: 10px; margin-left: auto; margin-right: 18px; }
+  .alarm .lb { font-size: 12.5px; color: var(--muted); }
+  .alarm .gauge { width: 160px; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+  .alarm .gauge i { display: block; height: 100%; width: 0; background: var(--ac, var(--dim)); border-radius: 5px; transition: width .6s ease, background .6s ease; }
+  .alarm .lv { font: 800 13px var(--mono); color: var(--ac, var(--dim)); min-width: 64px; transition: color .6s; }
+  #cctv > .ph .r { margin-left: 0; }
+  .fx-alarm {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0;
+    background: radial-gradient(ellipse at 50% 55%, transparent 45%, var(--ac, transparent) 135%);
+    transition: opacity .8s ease;
+  }
+  .fx-alarm.beat { animation: alarmBeat var(--as, 3s) ease-in-out infinite; }
+  @keyframes alarmBeat { 50% { filter: brightness(1.35) saturate(1.4); } }
+  #cctv { transition: border-color .6s; }
+  #cctv.alarmed { border-color: var(--ac); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  .toast {
+    position: fixed; right: 24px; bottom: 24px;
+    background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12);
+    padding: 10px 16px; font-size: 13px;
+    opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: none; }
+  .toast.red { border-color: rgba(var(--red-rgb), .5); }
+
+  footer {
+    flex: none; padding: 0 24px 14px; color: var(--dim); font: 11.5px var(--mono);
+    display: flex; gap: 18px;
+  }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><b>TREASURE <i>328</i></b><span>경비원 관제실</span></div>
+  <nav>
+    <button class="on" data-tab="watch">관제</button>
+    <button data-tab="config">설정</button>
+    <button data-tab="test">점검</button>
+  </nav>
+  <div class="link">
+    <div class="pill" id="linkPill"><span class="dot"></span><span id="linkText">연결 안 됨</span></div>
+    <button class="btn sm" id="helpBtn" title="게임 규칙 보기 (키보드 H)">게임 방법</button>
+    <button class="btn ghost sm" id="themeBtn" title="화면 밝기 바꾸기">어둡게</button>
+    <button class="btn primary" id="connectBtn">연결</button>
+  </div>
+</header>
+
+<main>
+  <!-- === 관제 === -->
+  <section class="tab on" id="tab-watch">
+    <div class="panel" id="stateCard">
+      <div class="state-top">
+        <svg class="vault" id="vault" viewBox="0 0 80 80" aria-hidden="true">
+          <circle class="frame" cx="40" cy="40" r="37"/>
+          <defs><radialGradient id="vaultGlow"><stop offset="0" style="stop-color:var(--gold);stop-opacity:1"/><stop offset=".55" style="stop-color:var(--gold);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0"/></radialGradient></defs>
+          <circle class="inside" cx="40" cy="40" r="30" fill="url(#vaultGlow)"/>
+          <g class="door">
+            <circle class="plate" cx="40" cy="40" r="31"/>
+            <circle class="ring" cx="40" cy="40" r="25"/>
+            <g class="handle" id="vaultHandle">
+              <line x1="40" y1="24" x2="40" y2="56"/>
+              <line x1="26.1" y1="32" x2="53.9" y2="48"/>
+              <line x1="26.1" y1="48" x2="53.9" y2="32"/>
+              <circle cx="40" cy="40" r="6"/>
+            </g>
+          </g>
+        </svg>
+        <div class="state-main">
+          <div class="ph">현재 상태 <span class="fsm" id="fsmBadge" title="펌웨어 상태 번호 (코드 체계도의 상태 전이표와 같음)">FSM —</span><span class="badge" id="causeBadge" hidden></span></div>
+          <div class="state-name" id="stateName">연결 대기</div>
+          <div class="state-desc" id="stateDesc">[연결]을 눌러 금고(UNO)의 포트를 선택하세요.</div>
+        </div>
+        <div class="state-side">
+          <div class="metric">
+            <div class="k">남은 시간</div>
+            <div class="v" id="timeLeft">--:--</div>
+            <div class="bar"><i id="timeBar"></i></div>
+          </div>
+          <div class="metric">
+            <div class="k">경고</div>
+            <div class="v"><span id="strikeNum">0</span><span style="color:var(--dim);font-size:18px"> / <span id="strikeMax">3</span></span></div>
+            <div class="strikes" id="strikeDots"></div>
+          </div>
+          <div class="state-actions">
+            <button class="btn primary" id="startBtn" disabled>게임 시작</button>
+            <button class="btn" id="resetBtn" disabled>리셋</button>
+          </div>
+        </div>
+      </div>
+      <div class="steps" id="steps">
+        <div class="step" data-s="1"><span class="n">1</span>광신호 잠금</div><div class="line"></div>
+        <div class="step" data-s="2"><span class="n">2</span>금고 다이얼</div><div class="line"></div>
+        <div class="step" data-s="3"><span class="n">3</span>동작감지 센서</div><div class="line"></div>
+        <div class="step vault" data-s="4"><span class="n">◆</span>금고</div>
+      </div>
+    </div>
+
+    <div class="panel" id="cctv">
+      <div class="ph">
+        CCTV · 금고 센서
+        <span class="badge gold" id="patrolBadge" hidden>순찰 중</span>
+        <span class="badge gold" id="darkBadge" hidden>암흑</span>
+        <span class="alarm" title="도둑이 금고에 얼마나 가까워졌는지 (단계 진행, 단계에 머문 시간, 입김 힌트, 경고 수로 계산)">
+          <span class="lb">금고 위험도</span><span class="gauge"><i id="alarmBar"></i></span><span class="lv" id="alarmLv">—</span>
+        </span>
+        <span class="r rec off" id="rec"><i></i><span id="clock">--:--:--</span></span>
+      </div>
+      <div class="fx-scan"></div>
+      <div class="sensors">
+        <div class="sensor" id="sLight">
+          <div class="sh"><span>광신호 · 조도센서</span><span>1단계</span></div>
+          <div class="sb">
+            <div class="lamp" id="lamp"><i></i></div>
+            <div class="grow">
+              <div class="big" id="lightState">—</div>
+              <div class="sub">조도 <span class="mono" id="ldrVal">—</span> · 판정선 <span class="mono" id="ldrTh">—</span></div>
+              <div class="scale" id="ldrScale">
+                <div class="fill" id="ldrFill"></div>
+                <div class="tick" id="ldrAmb" hidden title="주변광"></div>
+                <div class="tick" id="ldrLed" hidden title="LED광"></div>
+                <div class="mark" id="ldrThMark" hidden style="background:var(--gold)"></div>
+              </div>
+              <div class="scale-l"><span>0</span><span id="calibText">보정 전</span><span>1023</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sensor" id="sDial">
+          <div class="sh"><span>금고 다이얼 · 가변저항</span><span>2단계</span></div>
+          <div class="sb">
+            <svg class="dial" viewBox="0 0 120 120" id="dialSvg">
+              <circle cx="60" cy="60" r="56" fill="none" style="stroke:var(--line)" stroke-width="1"/>
+              <g id="dialTicks"></g>
+              <circle cx="60" cy="60" r="30" style="fill:var(--panel);stroke:var(--line-2)"/>
+              <line id="dialHand" x1="60" y1="60" x2="60" y2="24" style="stroke:var(--gold)" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="60" cy="60" r="4" style="fill:var(--gold)"/>
+            </svg>
+            <div>
+              <div class="big" id="dialVal">—<small>/ 32칸</small></div>
+              <div class="sub">원시값 <span class="mono" id="potVal">—</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sensor" id="sHold">
+          <div class="sh"><span>손 높이 · 초음파 센서</span><span>3단계</span></div>
+          <div class="sb">
+            <div class="grow">
+              <div class="big" id="distVal">—</div>
+              <div class="scale">
+                <div class="zone" style="left:26.67%;width:23.33%" title="목표가 나오는 범위 80~150mm"></div>
+                <div class="mark" id="distMark" style="left:0" hidden></div>
+              </div>
+              <div class="scale-l"><span>0</span><span>목표 범위 80–150</span><span>300 mm</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sensor" id="sClimate">
+          <div class="sh"><span>온습도 · DHT22</span><span id="hintState">입김 힌트 사용 전</span></div>
+          <div class="sb" style="flex-direction:column;align-items:stretch;gap:0">
+            <div style="display:flex;gap:28px;margin-top:6px">
+              <div><div class="big" id="humVal">—</div><div class="sub">습도</div></div>
+              <div><div class="big" id="tempVal">—</div><div class="sub">온도</div></div>
+            </div>
+            <canvas class="spark" id="humSpark"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="fx-sweep"></div>
+      <div class="fx-dark"><span>NO SIGNAL</span></div>
+    </div>
+
+    <div id="side">
+      <div class="coach" id="coach">
+        <span class="ic">!</span>
+        <div>
+          <div class="ct" id="coachTitle">지금 할 일</div>
+          <div class="cm" id="coachMain"></div>
+          <div class="cs" id="coachSub"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph">경비원 스킬 <span class="r" style="color:var(--dim)">키보드 1 · 2 · 3</span></div>
+        <div class="skills">
+          <button class="skill" id="skPatrol" disabled>
+            <div class="t"><kbd>1</kbd>순찰<span class="st" id="skPatrolSt"></span></div>
+            <div class="d">0.7초 예고 후 3초 감시. 움직이면 경고</div>
+            <i class="cd" id="skPatrolCd"></i>
+          </button>
+          <button class="skill" id="skRecode" disabled>
+            <div class="t"><kbd>2</kbd>비번 변경<span class="st" id="skRecodeSt"></span></div>
+            <div class="d">1·2단계의 비밀번호를 새로 바꿈</div>
+            <i class="cd" id="skRecodeCd"></i>
+          </button>
+          <button class="skill" id="skDark" disabled>
+            <div class="t"><kbd>3</kbd>암흑<span class="st" id="skDarkSt"></span></div>
+            <div class="d">6초 동안 링과 힌트 소리를 끔</div>
+            <i class="cd" id="skDarkCd"></i>
+          </button>
+        </div>
+      </div>
+      <div class="panel" id="feedPanel">
+        <div class="ph">기록 <button class="btn ghost sm r" id="feedClear">지우기</button></div>
+        <div class="feed" id="feed"><div class="empty">아직 기록이 없습니다.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- === 설정 === -->
+  <section class="tab" id="tab-config">
+    <div class="panel">
+      <div class="ph">게임 설정 <span class="r">SET_CONFIG (0x30)</span></div>
+      <div class="presets">
+        <button class="btn sm" data-preset="demo">시연용 · 60초, 경고 3</button>
+        <button class="btn sm" data-preset="easy">쉬움 · 180초, 경고 5</button>
+        <button class="btn sm" data-preset="normal">보통 · 120초, 경고 3</button>
+        <button class="btn sm" data-preset="hard">어려움 · 90초, 경고 2</button>
+      </div>
+      <div id="cfgRows"></div>
+      <div class="row-actions">
+        <button class="btn ghost" id="cfgDefault">기본값</button>
+        <button class="btn primary" id="cfgApply" disabled>모두 적용</button>
+      </div>
+      <div class="note">보드는 설정을 저장하지 않습니다. 전원이 다시 들어오면 기본값으로 돌아가니, 시연 직전에 적용하세요.</div>
+    </div>
+  </section>
+
+  <!-- === 점검 === -->
+  <section class="tab" id="tab-test">
+    <div class="panel" id="testOut">
+      <div class="ph">출력 장치 점검 <span class="r">TEST_OUTPUT (0x32) · 대기 상태에서만</span></div>
+      <div class="out">
+        <span class="nm">서보</span>
+        <input type="range" min="0" max="180" value="90" id="tServo">
+        <span class="val" id="tServoV">90°</span>
+      </div>
+      <div class="out">
+        <span class="nm">DC모터</span>
+        <input type="range" min="0" max="255" value="0" id="tMotor">
+        <button class="btn sm" id="tMotorStop">정지</button>
+      </div>
+      <div class="out">
+        <span class="nm">부저</span>
+        <input type="range" min="25" max="250" value="88" id="tBuzz">
+        <button class="btn sm" id="tBuzzOff">끄기</button>
+      </div>
+      <div class="out">
+        <span class="nm">릴레이</span>
+        <div class="toggle"><button class="btn sm" data-dev="2" data-v="1">켜기</button><button class="btn sm" data-dev="2" data-v="0">끄기</button></div>
+        <span></span>
+      </div>
+      <div class="out">
+        <span class="nm">광신호 LED</span>
+        <div class="toggle"><button class="btn sm" data-dev="5" data-v="1">켜기</button><button class="btn sm" data-dev="5" data-v="0">끄기</button></div>
+        <span></span>
+      </div>
+      <div class="out">
+        <span class="nm">NeoPixel</span>
+        <div class="swatches" id="tRing"></div>
+        <span></span>
+      </div>
+      <div class="note">센서 값은 관제 탭의 CCTV에서 실시간으로 볼 수 있습니다.</div>
+    </div>
+
+    <div class="panel">
+      <div class="ph">통신 상태 <button class="btn sm r" id="pingBtn" disabled>PING</button></div>
+      <div class="stats">
+        <div class="stat"><div class="k">보낸 패킷</div><div class="v" id="stTx">0</div></div>
+        <div class="stat"><div class="k">받은 패킷</div><div class="v" id="stRx">0</div></div>
+        <div class="stat"><div class="k">ACK</div><div class="v" id="stAck">0</div></div>
+        <div class="stat"><div class="k">NAK</div><div class="v" id="stNak">0</div></div>
+        <div class="stat"><div class="k">수신 오류</div><div class="v" id="stBad">0</div></div>
+        <div class="stat"><div class="k">왕복 시간</div><div class="v" id="stRtt">—</div></div>
+      </div>
+      <div class="ph" style="margin:18px 0 0">오류 실험 · 일부러 잘못된 패킷을 보내고 펌웨어가 정해진 NAK로 답하는지 확인</div>
+      <div class="faults" id="faults">
+        <button data-f="chk"><code>NAK 06</code>체크섬 틀림</button>
+        <button data-f="etx"><code>NAK 01</code>ETX 틀림</button>
+        <button data-f="len"><code>NAK 02</code>LEN 17 (최대 16)</button>
+        <button data-f="cut"><code>NAK 09</code>패킷 중간에 끊김</button>
+        <button data-f="unknown"><code>NAK 03</code>없는 명령 0x7F</button>
+        <button data-f="lenmis"><code>NAK 04</code>PING에 DATA 1바이트</button>
+        <button data-f="range"><code>NAK 05</code>제한 시간 999초</button>
+        <button data-f="state"><code>NAK 07</code>지금 상태에서 안 되는 명령</button>
+        <button data-f="cool"><code>NAK 08</code>암흑 두 번 연속 (게임 중)</button>
+      </div>
+      <div class="fault-res" id="faultRes">버튼을 누르면 예상한 NAK와 실제 응답을 비교합니다.</div>
+      <div class="rawsend">
+        <span style="color:var(--muted);font-size:13px">직접 보내기</span>
+        <select id="rawEx" title="자주 쓰는 패킷을 CMD·DATA 칸에 채움">
+          <option value="">예시 불러오기</option>
+          <option value="01|">PING</option>
+          <option value="02|">GET_STATUS</option>
+          <option value="10|">게임 시작</option>
+          <option value="11|">리셋</option>
+          <option value="20|">순찰</option>
+          <option value="22|">암흑</option>
+          <option value="30|00 00 3C">제한 시간 60초</option>
+          <option value="32|00 5A">서보 90도 (대기 중)</option>
+          <option value="7F|">없는 명령 → NAK 03</option>
+          <option value="30|00 03 E7">제한 시간 999초 → NAK 05</option>
+          <option value="20|">대기 중 순찰 → NAK 07</option>
+          <option value="22|">게임 중 암흑 두 번 → NAK 08</option>
+        </select>
+        <input id="rawCmd" value="01" size="3" title="CMD (16진수)">
+        <input id="rawData" value="" placeholder="DATA 예: 00 00 3C" size="18" title="DATA (16진수, 띄어쓰기로 구분)">
+        <select id="rawMode" title="오류 처리 확인용">
+          <option value="ok">정상 패킷</option>
+          <option value="chk">체크섬 틀리게 → NAK 06</option>
+          <option value="etx">ETX 틀리게 → NAK 01</option>
+          <option value="len">LEN 17 → NAK 02</option>
+          <option value="cut">중간에 끊기 → NAK 09</option>
+          <option value="lenmis">DATA 1바이트 더 붙이기 → NAK 04</option>
+        </select>
+        <button class="btn sm" id="rawSend" disabled>보내기</button>
+      </div>
+    </div>
+
+    <div class="panel" id="logPanel">
+      <div class="ph">
+        패킷 기록
+        <label class="chk r"><input type="checkbox" id="hidePeriodic" checked>주기 패킷 숨기기 (센서 스트림, 상태 요청)</label>
+        <button class="btn ghost sm" id="logClear">지우기</button>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wire">
+  <span class="spec">UART 19200 · 8E1</span>
+  <span class="rate"><i id="rxDot"></i><span id="rxRate">0.0 pkt/s</span></span>
+  <span class="pk tx" id="lastTx"><b>TX</b><span class="hx">—</span><span class="ds"></span></span>
+  <span class="pk rx" id="lastRx"><b>RX</b><span class="hx">—</span><span class="ds"></span></span>
+  <button class="btn ghost sm open" id="wireOpen" title="점검 탭의 패킷 기록 열기">패킷 기록 ›</button>
+</footer>
+
+<div class="toast" id="toast"></div>
+<div class="fx-alarm" id="fxAlarm"></div>
+<div class="fx-edge" id="fxEdge"></div>
+<div class="banner" id="banner"><b></b><span></span></div>
+
+<div class="modal-bg" id="help">
+  <div class="modal" role="dialog" aria-labelledby="helpTitle">
+    <button class="btn sm x" id="helpClose">닫기</button>
+    <h2 id="helpTitle">TREASURE <i>328</i> 게임 방법</h2>
+    <div class="lead">도둑은 금고 앞에서 세 단계 보안장치를 풀고, 경비원은 이 화면(CCTV)을 보며 스킬로 막습니다. 한 판은 2분입니다.</div>
+
+    <div class="roles">
+      <div class="role" style="--rc: var(--c-y-text)">
+        <h3>도둑 · 금고 앞</h3>
+        <div class="goal">SW1을 누르면 시작<br>세 단계를 차례로 풀면 금고가 열립니다.</div>
+        <ol>
+          <li><span class="n y" style="--nc: var(--c-y)">1</span><div><b><span class="hl-y">광신호 잠금</span> · 빛으로 비밀번호 입력</b><small>링에 나온 색 묶음 개수만큼 조도센서를 가렸다 떼기<br>SW2로 한 자리씩 확정, 모두 3자리</small></div></li>
+          <li><span class="n" style="--nc: var(--c-b)">2</span><div><b><span class="hl-b">금고 다이얼</span> · 정답 칸 찾기</b><small>정답에 가까울수록 소리가 높아짐, 정답 칸에서 1.5초 멈추기<br>온습도 센서에 입김을 불면 정답이 한 번 보임</small></div></li>
+          <li><span class="n" style="--nc: var(--c-p)">3</span><div><b><span class="hl-p">동작감지 센서</span> · 손 높이 맞추기</b><small>초음파 센서 위에서 손을 목표 높이에 맞추기<br>링의 카운트다운이 끝날 때까지 3초 버티기</small></div></li>
+        </ol>
+      </div>
+      <div class="role" style="--rc: var(--c-o)">
+        <h3>경비원 · 이 화면</h3>
+        <div class="goal">CCTV로 도둑의 움직임을 보고<br>키보드 <span class="key o">1</span> <span class="key b">2</span> <span class="key p">3</span>으로 스킬을 씁니다.</div>
+        <ul>
+          <li><span class="n" style="--nc: var(--c-o)">1</span><div><b><span class="hl-o">순찰</span> · 쿨타임 12초</b><small>0.7초 예고 후 3초 동안 감시<br>그사이 빛을 가리거나 다이얼, 손을 움직이면 경고</small></div></li>
+          <li><span class="n" style="--nc: var(--c-b)">2</span><div><b><span class="hl-b">비번 변경</span> · 쿨타임 20초</b><small>1·2단계의 비밀번호를 새로 바꿈<br>도둑은 그 단계를 처음부터 다시 풀어야 함</small></div></li>
+          <li><span class="n" style="--nc: var(--c-p)">3</span><div><b><span class="hl-p">암흑</span> · 쿨타임 15초</b><small>6초 동안 금고의 링 불빛과 힌트 소리를 끔<br>도둑은 감으로 풀어야 함</small></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="win-row">
+      <div class="win y"><b>도둑 승리</b>세 단계를 모두 풀어 금고를 엶</div>
+      <div class="win r"><b>경비원 승리</b>도둑이 경고 3번을 받거나, 2분이 끝남</div>
+    </div>
+
+    <div class="foot">
+      <span>경고 받는 경우: 비밀번호 오입력, 순찰에 적발</span>
+      <span>난이도(시간·경고 횟수·오차)는 [설정] 탭에서</span>
+      <span>이 창: 키보드 <span class="key n">H</span> · 닫기 <span class="key n">Esc</span></span>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// === 프로토콜 코드표 (include/protocol.h와 같은 값) ===
+
+const STX = 0x02, ETX = 0x03, MAX_LEN = 16, RX_TIMEOUT_MS = 50;
+
+const CMD = {
+  PING: 0x01, GET_STATUS: 0x02, GAME_START: 0x10, GAME_RESET: 0x11,
+  SKILL_PATROL: 0x20, SKILL_RECODE: 0x21, SKILL_DARK: 0x22,
+  SET_CONFIG: 0x30, SET_STREAM: 0x31, TEST_OUTPUT: 0x32,
+};
+const RSP = {
+  ACK: 0x80, NAK: 0x81, EVT_SWITCH: 0x90, EVT_STATE: 0x91, EVT_STRIKE: 0x92,
+  EVT_STAGE: 0x93, EVT_HINT: 0x94, EVT_CALIB: 0x95, SENSOR: 0xA0, STATUS: 0xB0,
+};
+const CMD_NAME = {
+  0x01: 'PING', 0x02: 'GET_STATUS', 0x10: 'GAME_START', 0x11: 'GAME_RESET',
+  0x20: 'SKILL_PATROL', 0x21: 'SKILL_RECODE', 0x22: 'SKILL_DARK',
+  0x30: 'SET_CONFIG', 0x31: 'SET_STREAM', 0x32: 'TEST_OUTPUT',
+  0x80: 'ACK', 0x81: 'NAK', 0x90: 'EVT_SWITCH', 0x91: 'EVT_STATE', 0x92: 'EVT_STRIKE',
+  0x93: 'EVT_STAGE', 0x94: 'EVT_HINT', 0x95: 'EVT_CALIB', 0xA0: 'SENSOR', 0xB0: 'STATUS',
+};
+const ERR_NAME = {
+  0x01: 'ETX 오류', 0x02: 'LEN 초과', 0x03: '없는 명령', 0x04: 'LEN 불일치',
+  0x05: '범위 밖 값', 0x06: '체크섬 오류', 0x07: '지금은 할 수 없음', 0x08: '쿨타임 중', 0x09: '패킷 끊김',
+};
+const SKILL_KO = { 0x20: '순찰', 0x21: '비번 변경', 0x22: '암흑' };
+
+// 상태 번호 (include/game.h)
+const ST_IDLE = 0, ST_CALIBRATE = 1, ST_LIGHT = 2, ST_DIAL = 3, ST_HOLD = 4, ST_OPEN = 5, ST_CAUGHT = 6;
+const STATE_NAME = ['대기', '광센서 보정', '1단계 · 광신호 잠금', '2단계 · 금고 다이얼', '3단계 · 동작감지 센서', '금고 열림', '검거'];
+const STATE_DESC = [
+  '도둑이 SW1을 누르거나 [게임 시작]을 누르면 시작합니다.',
+  '주변 밝기와 LED 밝기를 재는 중입니다.',
+  '도둑이 링에 나온 색 개수만큼 빛을 가려 비밀번호를 입력하는 중입니다.',
+  '도둑이 다이얼을 돌려 정답 칸을 찾는 중입니다.',
+  '도둑이 손을 목표 높이에 맞춰 버티는 중입니다.',
+  '도둑이 세 단계를 모두 통과했습니다. 도둑 승리.',
+  '경고가 한도에 찼거나 시간이 끝났습니다. 경비원 승리.',
+];
+const CAUSE_NAME = ['경비원 조작', '도둑 조작', '자동 진행'];
+const REASON_NAME = { 1: '광신호 오입력', 2: '순찰에 적발', 3: '시간 초과' };
+
+// 펌웨어 config.h의 시간 값 (쿨타임 표시용)
+const CD_MS = { 0x20: 12000, 0x21: 20000, 0x22: 15000 };
+const PATROL_TOTAL_MS = 700 + 3000;
+const DARK_MS = 6000;
+
+// 설정 항목 (game.cpp game_setConfig와 같은 범위)
+const CONFIG = [
+  { id: 0, name: '제한 시간', unit: '초', min: 30, max: 300, def: 120, step: 10, help: '시간이 끝나면 검거' },
+  { id: 1, name: '경고 한도', unit: '회', min: 1, max: 9, def: 3, step: 1, help: '이만큼 경고를 받으면 검거' },
+  { id: 2, name: '빛 판정 기준', unit: '%', min: 10, max: 90, def: 50, step: 5, help: '주변광과 LED광 사이 어디를 기준으로 할지' },
+  { id: 3, name: '손 높이 오차', unit: 'mm', min: 5, max: 50, def: 15, step: 1, help: '3단계 허용 범위 (클수록 쉬움)' },
+  { id: 4, name: '다이얼 오차', unit: '칸', min: 0, max: 3, def: 1, step: 1, help: '2단계 허용 범위 (클수록 쉬움)' },
+];
+
+const $ = (id) => document.getElementById(id);
+const hex = (b) => b.toString(16).toUpperCase().padStart(2, '0');
+const u16 = (d, i) => (d[i] << 8) | d[i + 1];
+const s16 = (d, i) => { const v = u16(d, i); return v & 0x8000 ? v - 0x10000 : v; };
+const now = () => performance.now();
+
+// === 화면 상태 ===
+
+const S = {
+  connected: false,
+  demo: false,
+  booted: false,
+  lastRx: 0,
+  state: null,
+  strikes: 0, maxStrikes: 3,
+  left: 0, timeLimit: 120,
+  cooldownBits: 0, activeBits: 0,
+  cdEnd: { 0x20: 0, 0x21: 0, 0x22: 0 },
+  patrolEnd: 0, darkEnd: 0,
+  sensor: null,
+  calib: null, lightMargin: 50,
+  hum: [],
+  stats: { tx: 0, rx: 0, ack: 0, nak: 0, bad: 0 },
+  pingAt: 0,
+};
+
+// === 패킷 만들기 ===
+
+function buildPacket(cmd, data = []) {
+  let chk = cmd ^ data.length;
+  for (const b of data) chk ^= b;
+  return [STX, cmd, data.length, ...data, chk, ETX];
+}
+
+// === 패킷 받기 ===
+// 펌웨어의 proto_poll()과 같은 순서로 한 바이트씩 본다.
+// LEN만큼 DATA를 받으므로 DATA 안의 0x03을 끝으로 착각하지 않는다.
+
+const rx = {
+  step: 'STX', cmd: 0, len: 0, data: [], chk: 0, last: 0,
+  feed(b) {
+    const t = now();
+    if (this.step !== 'STX' && t - this.last > RX_TIMEOUT_MS) {
+      badPacket('패킷 중간에 끊김');
+      this.step = 'STX';
+    }
+    this.last = t;
+    switch (this.step) {
+      case 'STX':
+        if (b === STX) this.step = 'CMD';
+        break;
+      case 'CMD':
+        this.cmd = b; this.chk = b; this.step = 'LEN';
+        break;
+      case 'LEN':
+        this.len = b; this.chk ^= b; this.data = [];
+        if (b > MAX_LEN) { badPacket('LEN 초과'); this.step = 'STX'; }
+        else this.step = b === 0 ? 'CHK' : 'DATA';
+        break;
+      case 'DATA':
+        this.data.push(b); this.chk ^= b;
+        if (this.data.length === this.len) this.step = 'CHK';
+        break;
+      case 'CHK':
+        this.chkOk = (b === this.chk); this.rxChk = b; this.step = 'ETX';
+        break;
+      case 'ETX': {
+        this.step = 'STX';
+        const raw = [STX, this.cmd, this.len, ...this.data, this.rxChk, b];
+        if (b !== ETX) badPacket('ETX 오류', raw);
+        else if (!this.chkOk) badPacket('체크섬 오류', raw);
+        else onPacket(this.cmd, this.data, raw);
+        break;
+      }
+    }
+  },
+};
+
+function badPacket(why, raw) {
+  S.stats.bad++;
+  logLine('rx', raw || [], '수신 오류: ' + why, true);
+}
+
+// === 시리얼 포트 (Web Serial) ===
+
+let port = null, writer = null, reader = null, readDone = null;
+let pollTimer = null;
+
+async function connect() {
+  if (S.demo) return demoConnect();
+  if (!('serial' in navigator)) {
+    toast('이 브라우저는 시리얼 연결을 지원하지 않습니다. Chrome이나 Edge로 여세요.', true);
+    return;
+  }
+  try {
+    port = await navigator.serial.requestPort();
+  } catch {
+    return;                          // 포트 선택 창에서 취소
+  }
+  try {
+    setLink('', '연결 중…');
+    await port.open({ baudRate: 19200, dataBits: 8, parity: 'even', stopBits: 1 });
+  } catch (e) {
+    setLink('bad', '포트를 열 수 없음');
+    toast('포트를 열 수 없습니다. 다른 프로그램(시리얼 모니터, CLI)이 쓰고 있는지 확인하세요.', true);
+    port = null;
+    return;
+  }
+  writer = port.writable.getWriter();
+  readDone = readLoop();
+  onConnected();
+}
+
+async function readLoop() {
+  while (port && port.readable) {
+    reader = port.readable.getReader();
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        for (const b of value) rx.feed(b);
+      }
+    } catch (e) {
+      // USB가 뽑히면 여기로 온다
+      if (S.connected) toast('연결이 끊어졌습니다.', true);
+      break;
+    } finally {
+      reader.releaseLock();
+      reader = null;
+    }
+    if (!S.connected) break;
+  }
+  if (S.connected) onDisconnected();
+}
+
+async function disconnect() {
+  if (S.demo) return demoDisconnect();
+  try { await send(CMD.SET_STREAM, [0, 20]); } catch {}
+  S.connected = false;
+  try { if (reader) await reader.cancel(); } catch {}
+  try { await readDone; } catch {}
+  try { writer.releaseLock(); } catch {}
+  try { await port.close(); } catch {}
+  port = null; writer = null;
+  onDisconnected();
+}
+
+async function writeBytes(bytes) {
+  if (S.demo) return demo.receive(bytes);
+  if (!writer) throw new Error('not connected');
+  await writer.write(new Uint8Array(bytes));
+}
+
+async function send(cmd, data = [], opt = {}) {
+  const pkt = buildPacket(cmd, data);
+  S.stats.tx++;
+  logLine('tx', pkt, describe(cmd, data, true), false, opt.periodic);
+  await writeBytes(pkt);
+}
+
+// 응답을 기다리는 요청 (설정 적용처럼 결과를 하나씩 확인할 때)
+const waiters = [];
+function request(cmd, data = [], timeoutMs = 600) {
+  return new Promise((resolve) => {
+    const w = { cmd, resolve, timer: setTimeout(() => { remove(); resolve({ ok: false, err: 'timeout' }); }, timeoutMs) };
+    const remove = () => { const i = waiters.indexOf(w); if (i >= 0) waiters.splice(i, 1); };
+    w.done = (r) => { clearTimeout(w.timer); remove(); resolve(r); };
+    waiters.push(w);
+    send(cmd, data).catch(() => w.done({ ok: false, err: 'send' }));
+  });
+}
+function settle(cmd, result) {
+  const w = waiters.find((x) => x.cmd === cmd);
+  if (w) { w.done(result); return true; }
+  return false;
+}
+
+function onConnected() {
+  S.connected = true;
+  S.booted = false;
+  S.lastRx = now();
+  setLink(S.demo ? 'demo' : 'ok', S.demo ? '데모 (보드 없음)' : '연결됨 · 19200 8E1');
+  $('connectBtn').textContent = '연결 끊기';
+  $('connectBtn').classList.remove('primary');
+  feed('금고와 연결했습니다.', 'muted');
+  // UNO는 포트가 열리면 재부팅된다. 부팅 STATUS를 받거나 2초가 지나면 초기 명령을 보낸다.
+  setTimeout(handshake, S.demo ? 300 : 2000);
+  render();
+}
+
+async function handshake() {
+  if (!S.connected) return;
+  S.pingAt = now();
+  await send(CMD.PING);
+  await send(CMD.SET_STREAM, [1, 20]);       // 200ms마다 센서 값
+  await send(CMD.GET_STATUS, [], { periodic: true });
+  clearInterval(pollTimer);
+  pollTimer = setInterval(() => {
+    if (S.connected) send(CMD.GET_STATUS, [], { periodic: true }).catch(() => {});
+  }, 500);
+}
+
+function onDisconnected() {
+  S.connected = false;
+  clearInterval(pollTimer);
+  S.state = null;
+  S.sensor = null;
+  setLink('', '연결 안 됨');
+  $('connectBtn').textContent = '연결';
+  $('connectBtn').classList.add('primary');
+  feed('연결을 끊었습니다.', 'muted');
+  render();
+}
+
+// === 받은 패킷 처리 ===
+
+function onPacket(cmd, d, raw) {
+  S.stats.rx++;
+  S.lastRx = now();
+  const periodic = cmd === RSP.SENSOR || cmd === RSP.STATUS;
+  logLine('rx', raw, describe(cmd, d, false), false, periodic);
+
+  switch (cmd) {
+    case RSP.ACK: {
+      S.stats.ack++;
+      const c = d[0];
+      faultAck(c);
+      if (c === CMD.PING && S.pingAt) {
+        $('stRtt').textContent = Math.round(now() - S.pingAt) + 'ms';
+        S.pingAt = 0;
+      }
+      if (CD_MS[c]) {
+        S.cdEnd[c] = now() + CD_MS[c];
+        if (c === CMD.SKILL_PATROL) S.patrolEnd = now() + PATROL_TOTAL_MS;
+        if (c === CMD.SKILL_DARK) S.darkEnd = now() + DARK_MS;
+        const tone = { 0x20: 'patrol', 0x21: 'recode', 0x22: 'dark' }[c];
+        feed(SKILL_KO[c] + (c === CMD.SKILL_PATROL ? ' 개시 · 0.7초 뒤 감시' : c === CMD.SKILL_DARK ? ' · 6초 동안 링 꺼짐' : ' · 새 비밀번호'), tone, '스킬');
+        const bc = { 0x20: C('c-o'), 0x21: C('c-b'), 0x22: C('c-p') }[c];
+        const bt = { 0x20: '순찰 개시', 0x21: '비밀번호 변경', 0x22: '암흑' }[c];
+        const bs = { 0x20: '도둑은 3초 동안 멈춰야 한다', 0x21: '처음부터 다시 풀어야 한다', 0x22: '6초 동안 금고 신호 차단' }[c];
+        banner(bt, bs, bc);
+      }
+      settle(c, { ok: true });
+      break;
+    }
+    case RSP.NAK: {
+      S.stats.nak++;
+      const [c, e] = d;
+      if (faultCheck(c, e)) break;
+      const msg = (SKILL_KO[c] || CMD_NAME[c] || '0x' + hex(c)) + ' 거절 · ' + (ERR_NAME[e] || '오류 0x' + hex(e));
+      if (!settle(c, { ok: false, err: e })) { feed(msg, 'red', '거절'); toast(msg, true); }
+      break;
+    }
+    case RSP.STATUS: {
+      const first = !S.booted;
+      S.booted = true;
+      const prev = S.state;
+      S.state = d[0];
+      S.strikes = d[2];
+      S.maxStrikes = d[3];
+      S.left = u16(d, 4);
+      S.cooldownBits = d[6];
+      S.activeBits = d[7];
+      // 대시보드를 새로 열었을 때 쿨타임이 이미 끝났으면 막대를 지운다
+      [CMD.SKILL_PATROL, CMD.SKILL_RECODE, CMD.SKILL_DARK].forEach((c, i) => {
+        if (!(S.cooldownBits & (1 << i))) S.cdEnd[c] = 0;
+      });
+      if (!(S.activeBits & 1)) S.patrolEnd = 0;
+      if (!(S.activeBits & 2)) S.darkEnd = 0;
+      if (first || prev === null) { /* 처음 받은 상태는 기록하지 않음 */ }
+      settle(CMD.GET_STATUS, { ok: true });
+      break;
+    }
+    case RSP.EVT_STATE: {
+      const [st, cause] = d;
+      S.state = st;
+      S.stageAt = now();
+      if (st === ST_CALIBRATE) { S.hum = []; S.calib = null; }
+      if (st === ST_IDLE) {
+        S.strikes = 0;
+        S.cdEnd = { 0x20: 0, 0x21: 0, 0x22: 0 };
+        S.patrolEnd = 0; S.darkEnd = 0;
+      }
+      if (st === ST_OPEN) { edgeFx('win'); banner('금고 열림', '도둑 승리', C('c-y'), '#1a1300', 3200); }
+      if (st === ST_CAUGHT) { edgeFx('siren'); banner('검거', '경비원 승리', C('c-r'), '#fff', 3200); }
+      if (st === ST_CALIBRATE) banner('작전 개시', '도둑이 금고에 접근합니다', C('gold'), '#fff', 1500);
+      const tone = st === ST_OPEN ? 'win' : st === ST_CAUGHT ? 'red' : st >= ST_LIGHT && st <= ST_HOLD ? 'stage' : 'muted';
+      const tag = st === ST_OPEN ? '승리' : st === ST_CAUGHT ? '검거' : st >= ST_LIGHT && st <= ST_HOLD ? '진입' : '';
+      feed(STATE_NAME[st] + ' · ' + (CAUSE_NAME[cause] || ''), tone, tag);
+      $('causeBadge').textContent = CAUSE_NAME[cause] || '';
+      $('causeBadge').hidden = false;
+      break;
+    }
+    case RSP.EVT_STRIKE: {
+      const [reason, count] = d;
+      S.strikes = count;
+      feed(`경고 ${count} / ${S.maxStrikes} · ${REASON_NAME[reason] || '사유 ' + reason}`, 'red', '경고');
+      edgeFx('strike');
+      banner(`경고 ${count} / ${S.maxStrikes}`, REASON_NAME[reason] || '', C('c-r'));
+      const dots = $('strikeDots').children;
+      if (dots[count - 1]) {
+        dots[count - 1].classList.remove('flash');
+        void dots[count - 1].offsetWidth;
+        dots[count - 1].classList.add('flash');
+      }
+      break;
+    }
+    case RSP.EVT_STAGE:
+      feed(`${d[0]}단계 통과`, 'green', '통과');
+      popStep(d[0]);
+      if (d[0] < 3) { edgeFx('pass'); banner(`${d[0]}단계 돌파`, ['', '광신호 잠금 해제', '금고 다이얼 해제'][d[0]], C('c-g')); }
+      break;
+    case RSP.EVT_HINT:
+      feed(`입김 힌트 · 습도 +${(u16(d, 0) / 10).toFixed(1)}%p`, 'hint', '힌트');
+      banner('입김 힌트', '도둑이 다이얼 정답을 엿봤다', C('c-b'));
+      break;
+    case RSP.EVT_CALIB:
+      S.calib = { amb: u16(d, 0), led: u16(d, 2) };
+      feed(`광센서 보정 · 주변광 ${S.calib.amb}, LED광 ${S.calib.led}`, 'muted');
+      break;
+    case RSP.EVT_SWITCH:
+      feed(d[0] === 1 ? '도둑이 SW1(시작/리셋)을 눌렀습니다' : '도둑이 SW2(자리 확정)를 눌렀습니다', 'muted');
+      break;
+    case RSP.SENSOR: {
+      S.sensor = {
+        pot: u16(d, 0), ldr: u16(d, 2), dist: u16(d, 4),
+        temp: s16(d, 6), hum: s16(d, 8), blocked: d[10] === 1,
+      };
+      if (S.sensor.hum > 0) {
+        S.hum.push(S.sensor.hum / 10);
+        if (S.hum.length > 150) S.hum.shift();   // 200ms × 150 = 최근 30초
+      }
+      break;
+    }
+  }
+}
+
+// 패킷 기록에 보여 줄 설명
+function describe(cmd, d, isTx) {
+  const n = CMD_NAME[cmd] || '0x' + hex(cmd);
+  switch (cmd) {
+    case CMD.SET_CONFIG: { const c = CONFIG[d[0]]; return `${n} ${c ? c.name : '#' + d[0]} = ${u16(d, 1)}`; }
+    case CMD.SET_STREAM: return `${n} ${d[0] ? '켜기' : '끄기'}, ${d[1] * 10}ms`;
+    case CMD.TEST_OUTPUT: return `${n} 장치 ${d[0]}, 값 ${d[1]}`;
+    case RSP.ACK: return `ACK ← ${CMD_NAME[d[0]] || hex(d[0])}`;
+    case RSP.NAK: return `NAK ← ${CMD_NAME[d[0]] || '0x' + hex(d[0])} · ${ERR_NAME[d[1]] || hex(d[1])} (0x${hex(d[1])})`;
+    case RSP.EVT_STATE: return `${n} ${STATE_NAME[d[0]]} · ${CAUSE_NAME[d[1]]}`;
+    case RSP.EVT_STRIKE: return `${n} ${REASON_NAME[d[0]]} · ${d[1]}회`;
+    case RSP.EVT_STAGE: return `${n} ${d[0]}단계`;
+    case RSP.EVT_HINT: return `${n} +${(u16(d, 0) / 10).toFixed(1)}%p`;
+    case RSP.EVT_CALIB: return `${n} 주변광 ${u16(d, 0)}, LED광 ${u16(d, 2)}`;
+    case RSP.EVT_SWITCH: return `${n} SW${d[0]}`;
+    case RSP.SENSOR: return `${n} 다이얼 ${u16(d, 0)}, 조도 ${u16(d, 2)}, 거리 ${u16(d, 4)}mm, ${(s16(d, 6) / 10).toFixed(1)}℃, ${(s16(d, 8) / 10).toFixed(1)}%, ${d[10] ? '가려짐' : '빛'}`;
+    case RSP.STATUS: return `${n} ${STATE_NAME[d[0]] || d[0]} · 경고 ${d[2]}/${d[3]} · ${u16(d, 4)}초`;
+    default: return isTx || d.length === 0 ? n : `${n} [${d.map(hex).join(' ')}]`;
+  }
+}
+
+// === 버튼 ===
+
+function guard(fn) {
+  return (...a) => { if (S.connected) fn(...a).catch?.(() => {}); };
+}
+const useSkill = (cmd) => guard(() => send(cmd))();
+
+$('connectBtn').onclick = () => (S.connected ? disconnect() : connect());
+$('startBtn').onclick = guard(() => send(CMD.GAME_START));
+$('resetBtn').onclick = guard(() => send(CMD.GAME_RESET));
+$('skPatrol').onclick = () => useSkill(CMD.SKILL_PATROL);
+$('skRecode').onclick = () => useSkill(CMD.SKILL_RECODE);
+$('skDark').onclick = () => useSkill(CMD.SKILL_DARK);
+$('pingBtn').onclick = guard(() => { S.pingAt = now(); return send(CMD.PING); });
+$('feedClear').onclick = () => { $('feed').innerHTML = ''; };
+$('logClear').onclick = () => { $('log').innerHTML = ''; };
+
+// 게임 방법 창
+const help = $('help');
+const openHelp = () => help.classList.add('on');
+const closeHelp = () => help.classList.remove('on');
+$('helpBtn').onclick = openHelp;
+$('helpClose').onclick = closeHelp;
+help.onclick = (e) => { if (e.target === help) closeHelp(); };
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeHelp(); return; }
+  if (e.target.matches('input, select, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'h' || e.key === 'H' || e.key === '?') { help.classList.contains('on') ? closeHelp() : openHelp(); return; }
+  if (help.classList.contains('on')) return;
+  if (!$('tab-watch').classList.contains('on')) return;
+  const map = { '1': 'skPatrol', '2': 'skRecode', '3': 'skDark' };
+  const b = map[e.key] && $(map[e.key]);
+  if (b && !b.disabled) b.click();
+});
+
+document.querySelectorAll('nav button').forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
+  };
+});
+
+// 설정 탭
+(function buildConfig() {
+  const box = $('cfgRows');
+  for (const c of CONFIG) {
+    const row = document.createElement('div');
+    row.className = 'cfg';
+    row.innerHTML = `
+      <div class="nm">${c.name}<small>${c.help}</small></div>
+      <input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.def}">
+      <input type="number" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.def}" title="${c.min}~${c.max}${c.unit}">
+      <span class="res" title="">${c.unit}</span>`;
+    const [range, num] = row.querySelectorAll('input');
+    range.oninput = () => { num.value = range.value; };
+    num.oninput = () => { range.value = num.value; };
+    c.input = num;
+    c.res = row.querySelector('.res');
+    box.appendChild(row);
+  }
+})();
+
+$('cfgDefault').onclick = () => {
+  for (const c of CONFIG) { c.input.value = c.def; c.input.previousElementSibling.value = c.def; c.res.textContent = c.unit; c.res.className = 'res'; }
+};
+
+$('cfgApply').onclick = async () => {
+  if (!S.connected) return;
+  let ok = 0;
+  for (const c of CONFIG) {
+    const v = Math.round(Number(c.input.value));
+    c.res.textContent = '…';
+    c.res.className = 'res';
+    const r = await request(CMD.SET_CONFIG, [c.id, v >> 8, v & 0xff]);
+    if (r.ok) {
+      ok++;
+      c.res.textContent = '✓'; c.res.className = 'res ok'; c.res.title = '적용됨';
+      if (c.id === 0) S.timeLimit = v;
+      if (c.id === 2) S.lightMargin = v;
+    } else {
+      c.res.textContent = '✕'; c.res.className = 'res no';
+      c.res.title = r.err === 'timeout' ? '응답 없음' : ERR_NAME[r.err] || '실패';
+    }
+  }
+  toast(ok === CONFIG.length ? '설정을 모두 적용했습니다.' : `${CONFIG.length - ok}개 항목을 적용하지 못했습니다.`, ok !== CONFIG.length);
+  feed(`설정 적용 (${ok}/${CONFIG.length})`, 'muted');
+};
+
+// 점검 탭
+const testOut = (dev, v) => guard(() => send(CMD.TEST_OUTPUT, [dev, v]))();
+let sliderTimer = null;
+function onSlider(el, dev, label, fmt) {
+  el.oninput = () => {
+    if (label) label.textContent = fmt(el.value);
+    clearTimeout(sliderTimer);
+    sliderTimer = setTimeout(() => testOut(dev, Number(el.value)), 120);  // 드래그 중에는 너무 자주 보내지 않음
+  };
+}
+onSlider($('tServo'), 0, $('tServoV'), (v) => v + '°');
+onSlider($('tMotor'), 1);
+onSlider($('tBuzz'), 3);
+$('tMotorStop').onclick = () => { $('tMotor').value = 0; testOut(1, 0); };
+$('tBuzzOff').onclick = () => testOut(3, 0);
+document.querySelectorAll('[data-dev]').forEach((b) => { b.onclick = () => testOut(Number(b.dataset.dev), Number(b.dataset.v)); });
+['#000', '#e5534b', '#46b37d', '#4c8dff', '#e8d44d', '#4cd6d6', '#d65cd6', '#f2f2f2'].forEach((col, i) => {
+  const b = document.createElement('button');
+  b.style.background = col;
+  b.title = ['끄기', '빨강', '초록', '파랑', '노랑', '청록', '자홍', '흰색'][i];
+  b.onclick = () => testOut(4, i);
+  $('tRing').appendChild(b);
+});
+
+$('rawEx').onchange = (e) => {
+  if (!e.target.value) return;
+  const [c, d] = e.target.value.split('|');
+  $('rawCmd').value = c;
+  $('rawData').value = d;
+  $('rawMode').value = 'ok';
+  e.target.value = '';
+};
+
+$('rawSend').onclick = guard(async () => {
+  const cmd = parseInt($('rawCmd').value, 16);
+  const data = $('rawData').value.trim() ? $('rawData').value.trim().split(/[\s,]+/).map((x) => parseInt(x, 16)) : [];
+  if (Number.isNaN(cmd) || cmd < 0 || cmd > 255 || data.some((x) => Number.isNaN(x) || x < 0 || x > 255) || data.length > 16) {
+    toast('16진수 바이트로 입력하세요. 예: CMD 30, DATA 00 00 3C', true);
+    return;
+  }
+  let pkt = buildPacket(cmd, data);
+  let why = '직접 보내기';
+  switch ($('rawMode').value) {
+    case 'chk': pkt[pkt.length - 2] ^= 0xff; why = '체크섬을 일부러 틀림'; break;
+    case 'etx': pkt[pkt.length - 1] = 0x00; why = 'ETX를 일부러 틀림'; break;
+    case 'len': pkt = [STX, cmd, 17]; why = 'LEN을 17로 보냄'; break;
+    case 'cut': pkt = pkt.slice(0, 3); why = '패킷을 중간까지만 보냄'; break;
+    case 'lenmis': pkt = buildPacket(cmd, [...data, 0x00]); why = 'DATA를 1바이트 더 붙임'; break;
+  }
+  S.stats.tx++;
+  logLine('tx', pkt, why + ' · ' + (CMD_NAME[cmd] || '0x' + hex(cmd)));
+  await writeBytes(pkt);
+});
+
+// === 오류 실험 ===
+// 각 버튼은 펌웨어가 어떤 NAK를 돌려줘야 하는지 알고 있다. 실제 응답과 비교해 결과를 보여 준다.
+
+let fault = null;      // { expect, cmd, label, timer, waitAck }
+
+function faultShow(html) { $('faultRes').innerHTML = html; }
+
+async function runFault(kind) {
+  if (!S.connected) return;
+  const inStage = S.state >= ST_LIGHT && S.state <= ST_HOLD;
+  let pkt, cmd, expect, label;
+  switch (kind) {
+    case 'chk':     cmd = CMD.PING; pkt = buildPacket(cmd); pkt[pkt.length - 2] ^= 0xff; expect = 0x06; label = '체크섬을 틀린 PING'; break;
+    case 'etx':     cmd = CMD.PING; pkt = buildPacket(cmd); pkt[pkt.length - 1] = 0x00; expect = 0x01; label = 'ETX를 0x00으로 바꾼 PING'; break;
+    case 'len':     cmd = CMD.PING; pkt = [STX, cmd, 17]; expect = 0x02; label = 'LEN 17'; break;
+    case 'cut':     cmd = CMD.SET_CONFIG; pkt = [STX, cmd, 3, 0x00]; expect = 0x09; label = 'DATA 3바이트 중 1바이트만 보내고 멈춤'; break;
+    case 'unknown': cmd = 0x7f; pkt = buildPacket(cmd); expect = 0x03; label = '없는 명령 0x7F'; break;
+    case 'lenmis':  cmd = CMD.PING; pkt = buildPacket(cmd, [0x00]); expect = 0x04; label = 'DATA가 없어야 하는 PING에 1바이트'; break;
+    case 'range':   cmd = CMD.SET_CONFIG; pkt = buildPacket(cmd, [0, 999 >> 8, 999 & 0xff]); expect = 0x05; label = '제한 시간 999초 (30~300)'; break;
+    case 'state':
+      if (S.state === ST_IDLE) { cmd = CMD.SKILL_PATROL; label = '대기 중에 순찰'; }
+      else { cmd = CMD.GAME_START; label = '게임 중에 게임 시작'; }
+      pkt = buildPacket(cmd); expect = 0x07; break;
+    case 'cool':
+      if (!inStage) { faultShow('<span class="no">게임 중(1~3단계)에만 실험할 수 있습니다.</span>'); return; }
+      cmd = CMD.SKILL_DARK; pkt = buildPacket(cmd); expect = 0x08; label = '암흑을 연달아 두 번';
+      break;
+  }
+  clearTimeout(fault?.timer);
+  fault = { expect, cmd, label, waitAck: kind === 'cool' && !(S.cdEnd[CMD.SKILL_DARK] > now()) };
+  fault.timer = setTimeout(() => {
+    if (!fault) return;
+    faultShow(`<span class="no">✕ 응답 없음</span> · ${fault.label} (예상 NAK 0x${hex(fault.expect)})`);
+    fault = null;
+  }, 800);
+  faultShow(`보내는 중 · ${label}`);
+  S.stats.tx++;
+  logLine('tx', pkt, '오류 실험 · ' + label);
+  await writeBytes(pkt);
+  if (fault && fault.waitAck) {           // 첫 번째 암흑은 정상(ACK), 두 번째가 쿨타임 NAK
+    await new Promise((r) => setTimeout(r, 120));
+    S.stats.tx++;
+    logLine('tx', pkt, '오류 실험 · 암흑 두 번째');
+    await writeBytes(pkt);
+  }
+}
+
+function faultCheck(c, e) {
+  if (!fault || (c !== fault.cmd && !(fault.expect === 0x02 || fault.expect === 0x09))) return false;
+  clearTimeout(fault.timer);
+  const ok = e === fault.expect;
+  faultShow(ok
+    ? `<span class="ok">✓ 예상대로 NAK 0x${hex(e)} · ${ERR_NAME[e]}</span> · ${fault.label}`
+    : `<span class="no">✕ NAK 0x${hex(e)} (${ERR_NAME[e] || '?'})</span> · 예상은 0x${hex(fault.expect)} · ${fault.label}`);
+  fault = null;
+  return true;    // 실험 결과는 기록·알림에 오류로 띄우지 않음
+}
+function faultAck(c) {
+  if (!fault || c !== fault.cmd) return;
+  if (fault.waitAck) { fault.waitAck = false; return; }   // 암흑 첫 번째 ACK는 정상
+  clearTimeout(fault.timer);
+  faultShow(`<span class="no">✕ ACK가 왔습니다</span> · 예상은 NAK 0x${hex(fault.expect)} · ${fault.label}`);
+  fault = null;
+}
+document.querySelectorAll('#faults button').forEach((b) => { b.onclick = () => runFault(b.dataset.f); });
+
+// === 난이도 프리셋 ===
+const PRESETS = {
+  demo:   [60, 3, 50, 15, 1],
+  easy:   [180, 5, 50, 25, 2],
+  normal: [120, 3, 50, 15, 1],
+  hard:   [90, 2, 50, 10, 0],
+};
+document.querySelectorAll('[data-preset]').forEach((b) => {
+  b.onclick = () => {
+    PRESETS[b.dataset.preset].forEach((v, i) => {
+      CONFIG[i].input.value = v;
+      CONFIG[i].input.previousElementSibling.value = v;
+    });
+    if (S.connected) $('cfgApply').click();
+    else toast('값을 채웠습니다. 연결 후 [모두 적용]을 누르세요.');
+  };
+});
+
+// === 기록 ===
+
+function clock() {
+  const d = new Date();
+  return [d.getHours(), d.getMinutes(), d.getSeconds()].map((x) => String(x).padStart(2, '0')).join(':');
+}
+
+function feed(text, tone = '', tag = '') {
+  const box = $('feed');
+  const empty = box.querySelector('.empty');
+  if (empty) empty.remove();
+  const row = document.createElement('div');
+  row.className = 'row ' + tone;
+  row.innerHTML = `<span class="tm">${clock()}</span>${tag ? '<span class="tag"></span>' : ''}<span class="tx"></span>`;
+  if (tag) row.querySelector('.tag').textContent = tag;
+  row.lastChild.textContent = text;
+  box.prepend(row);
+  while (box.children.length > 200) box.lastChild.remove();
+}
+
+// 하단 UART 띠: 주기 패킷(센서·상태)은 다른 패킷이 1.5초 동안 없을 때만 보여 준다
+const wire = { lastImportant: { tx: 0, rx: 0 }, rxTimes: [] };
+function updateWire(dir, bytes, text, err, periodic) {
+  const t = now();
+  if (dir === 'rx') wire.rxTimes.push(t);
+  if (periodic && t - wire.lastImportant[dir] < 1500) return;
+  if (!periodic) wire.lastImportant[dir] = t;
+  const el = $(dir === 'tx' ? 'lastTx' : 'lastRx');
+  el.className = 'pk ' + dir + (err ? ' err' : '');
+  el.querySelector('.hx').textContent = bytes.map(hex).join(' ') || '—';
+  el.querySelector('.ds').textContent = text;
+  if (!periodic) { void el.offsetWidth; el.classList.add('flash'); }
+}
+$('wireOpen').onclick = () => document.querySelector('nav button[data-tab=test]').click();
+
+function logLine(dir, bytes, text, err = false, periodic = false) {
+  updateWire(dir, bytes, text, err, periodic);
+  const box = $('log');
+  const l = document.createElement('div');
+  l.className = 'l' + (err ? ' err' : '') + (periodic ? ' periodic' : '');
+  const ms = String(new Date().getMilliseconds()).padStart(3, '0');
+  l.innerHTML = `<span class="d">${clock()}.${ms}</span><span class="dir ${dir}">${dir.toUpperCase()}</span><span class="hx"></span><span class="ds"></span>`;
+  l.children[2].textContent = bytes.map(hex).join(' ');
+  l.children[2].title = l.children[2].textContent;
+  l.children[3].textContent = text;
+  if (periodic && $('hidePeriodic').checked) l.hidden = true;
+  const atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 4;
+  box.appendChild(l);
+  while (box.children.length > 600) box.firstChild.remove();
+  if (atBottom) box.scrollTop = box.scrollHeight;
+}
+$('hidePeriodic').onchange = (e) => {
+  document.querySelectorAll('.log .periodic').forEach((l) => { l.hidden = e.target.checked; });
+};
+
+let toastTimer = null;
+function toast(msg, isErr = false) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' red' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast'; }, 2600);
+}
+
+function setLink(kind, text) {
+  $('linkPill').className = 'pill ' + kind;
+  $('linkText').textContent = text;
+}
+
+// === 연출 ===
+
+// 큰 알림. 연달아 오면 차례대로 보여 준다 (예: 경고 직후 검거)
+const bannerQueue = [];
+let bannerBusy = false;
+function banner(title, sub, color, textColor = '#fff', ms = 1600) {
+  bannerQueue.push({ title, sub, color, textColor, ms });
+  if (!bannerBusy) nextBanner();
+}
+function nextBanner() {
+  const b = bannerQueue.shift();
+  if (!b) { bannerBusy = false; return; }
+  bannerBusy = true;
+  const el = $('banner');
+  el.querySelector('b').textContent = b.title;
+  el.querySelector('span').textContent = b.sub || '';
+  el.querySelector('span').hidden = !b.sub;
+  el.style.setProperty('--bc', b.color);
+  el.style.setProperty('--bt', b.textColor);
+  el.style.setProperty('--bd', b.ms + 'ms');
+  el.className = 'banner';
+  void el.offsetWidth;
+  el.className = 'banner show';
+  setTimeout(nextBanner, bannerQueue.length ? b.ms * 0.8 : b.ms);
+}
+const C = (name) => `var(--${name})`;
+
+function edgeFx(kind) {
+  const e = $('fxEdge');
+  e.className = 'fx-edge';
+  void e.offsetWidth;                 // 같은 연출을 연달아 다시 재생하기 위해
+  e.className = 'fx-edge ' + kind;
+}
+
+function popStep(n) {
+  const el = document.querySelector(`.step[data-s="${n}"] .n`);
+  if (el && el.animate) {
+    el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', boxShadow: '0 0 0 8px rgba(var(--green-rgb), .2)' }, { transform: 'scale(1)' }],
+      { duration: 600, easing: 'ease-out' });
+  }
+}
+
+// 금고 손잡이는 단계가 오를 때마다 돌아가고, 열리면 한 바퀴 더 돈 뒤 문이 열린다
+function renderVault(on, st) {
+  const v = $('vault');
+  const turn = { [ST_LIGHT]: 0, [ST_DIAL]: 60, [ST_HOLD]: 120, [ST_OPEN]: 540 }[st] ?? 0;
+  $('vaultHandle').style.transform = `rotate(${on ? turn : 0}deg)`;
+  v.classList.toggle('open', on && st === ST_OPEN);
+  v.classList.toggle('caught', on && st === ST_CAUGHT);
+}
+
+// === 지금 할 일 안내 ===
+// 상태마다 처음 보는 사람이 무엇을 하면 되는지 한두 줄로 알려 준다.
+
+const K = (n, c) => `<span class="key ${c}">${n}</span>`;
+const KEYS = `${K(1, 'o')}${K(2, 'b')}${K(3, 'p')}`;
+
+function coachText(on, st, t) {
+  // 줄바꿈(<br>)은 의미 단위로 직접 넣었다. 한 줄은 15자 안팎.
+  if (!S.connected) return {
+    c: 'gold', title: '시작하기',
+    main: '금고를 USB로 꽂고<br>오른쪽 위 <b>[연결]</b>을 누르세요.',
+    sub: '처음이라면 <b>[게임 방법]</b>부터 보세요.',
+  };
+  if (!on) return { c: 'gold', title: '연결 중', main: '금고가 켜지는 중입니다.<br>2초만 기다려 주세요.', sub: '' };
+
+  switch (st) {
+    case ST_IDLE: return {
+      c: 'gold', title: '대기 중',
+      main: '금고의 <b>SW1</b>이나<br><b>[게임 시작]</b>을 누르면 시작!',
+      sub: `시작하면 키보드 ${KEYS}으로<br>경비원 스킬을 씁니다.`,
+    };
+    case ST_CALIBRATE: return {
+      c: 'gold', title: '준비 중',
+      main: '광센서를 맞추는 중입니다.<br>센서에서 손을 떼 주세요.',
+      sub: '곧 1단계가 시작됩니다.',
+    };
+    case ST_LIGHT: return {
+      c: 'c-y', title: '1단계 · 광신호 잠금',
+      main: `키보드 ${KEYS}을 눌러<br>스킬을 써 보세요!`,
+      sub: `<span class="hl-y">빛을 가리는</span> 순간 ${K(1, 'o')} 순찰<br>${K(2, 'b')} 비번 변경은 입력을 처음부터`,
+    };
+    case ST_DIAL: return {
+      c: 'c-b', title: '2단계 · 금고 다이얼',
+      main: S.activeBits & 4
+        ? `입김 힌트를 썼습니다!<br>지금 ${K(2, 'b')} 비번 변경을 쓰세요.`
+        : `다이얼이 <span class="hl-b">한 칸에 멈추면</span><br>${K(1, 'o')} 순찰로 흔드세요.`,
+      sub: `습도 그래프가 튀면 입김 힌트<br>${K(3, 'p')} 암흑은 힌트 소리를 끕니다.`,
+    };
+    case ST_HOLD: return {
+      c: 'c-p', title: '3단계 · 동작감지 센서',
+      main: `손이 <span class="hl-p">높이를 맞춰 버티면</span><br>${K(1, 'o')} 순찰을 쓰세요!`,
+      sub: `3단계는 ${K(2, 'b')} 비번 변경 불가<br>${K(3, 'p')} 암흑으로 카운트다운 가리기`,
+    };
+    case ST_OPEN: return {
+      c: 'c-y', title: '도둑 승리',
+      main: '금고가 열렸습니다.<br><b>[리셋]</b>이나 <b>SW1</b>로 다음 판!',
+      sub: '역할을 바꿔 한 판 더 해 보세요.',
+    };
+    case ST_CAUGHT: return {
+      c: 'c-r', title: '경비원 승리',
+      main: '도둑을 잡았습니다.<br><b>[리셋]</b>이나 <b>SW1</b>로 다음 판!',
+      sub: '역할을 바꿔 한 판 더 해 보세요.',
+    };
+  }
+  return { c: 'gold', title: '', main: '', sub: '' };
+}
+
+let lastCoach = '';
+function renderCoach(on, st, t) {
+  const c = coachText(on, st, t);
+  const key = c.title + c.main + c.sub;
+  if (key === lastCoach) return;
+  lastCoach = key;
+  const box = $('coach');
+  box.style.setProperty('--cc', `var(--${c.c})`);
+  box.style.setProperty('--cct', c.c === 'c-y' ? 'var(--c-y-text)' : `var(--${c.c})`);
+  box.style.setProperty('--ict', c.c === 'c-y' ? '#1a1300' : '#fff');
+  $('coachTitle').textContent = c.title;
+  $('coachMain').innerHTML = c.main;
+  $('coachSub').innerHTML = c.sub;
+  $('coachSub').hidden = !c.sub;
+  box.classList.remove('swap');
+  void box.offsetWidth;
+  box.classList.add('swap');
+}
+
+// === 경보 게이지 ===
+// 0(안정) ~ 1(위험). 단계가 오를수록, 한 단계에 오래 머물수록(정답에 다가가는 중) 오른다.
+// 입김 힌트를 쓰면 오르고, 도둑이 경고를 받으면 내려간다.
+function alarmLevel(st, t) {
+  if (st === ST_OPEN) return 1;
+  if (st < ST_LIGHT || st > ST_HOLD) return 0;
+  const base = (st - ST_LIGHT) / 3;                                  // 0, .33, .67
+  const dwell = Math.min((t - (S.stageAt || t)) / 40000, 1) * 0.28;  // 40초 머물면 한 칸 가까이
+  const hint = S.activeBits & 4 ? 0.08 : 0;
+  const strike = S.strikes * 0.08;
+  return Math.max(0.03, Math.min(0.98, base + dwell + hint - strike));
+}
+
+function renderAlarm(on, st, t) {
+  const lv = on ? alarmLevel(st, t) : 0;
+  const active = on && (lv > 0 || st === ST_OPEN);
+  // 초록(120°) → 노랑 → 빨강(0°). 위험할수록 채도는 올리고 명도는 낮춰 진하게.
+  const hue = Math.round(120 * (1 - lv));
+  const sat = Math.round(55 + 40 * lv);
+  const light = Math.round(48 - 8 * lv);
+  const color = `hsl(${hue} ${sat}% ${light}%)`;
+  document.documentElement.style.setProperty('--ac', active ? color : 'var(--dim)');
+  $('alarmBar').style.width = (active ? Math.max(lv, 0.03) * 100 : 0) + '%';
+  $('alarmLv').textContent = !active ? '—' : `${lv < 0.34 ? '안정' : lv < 0.67 ? '주의' : '위험'} ${Math.round(lv * 100)}`;
+  const fx = $('fxAlarm');
+  fx.style.opacity = active && st !== ST_OPEN ? (0.08 + lv * 0.42).toFixed(2) : 0;
+  fx.style.setProperty('--as', (3.2 - lv * 2.4).toFixed(2) + 's');   // 위험할수록 빨리 뜀
+  fx.classList.toggle('beat', active && lv >= 0.34);
+  $('cctv').classList.toggle('alarmed', active && lv >= 0.34 && !(S.activeBits & 3));
+}
+
+// === 그리기 ===
+
+// 다이얼 눈금 32개
+(function buildDial() {
+  const g = $('dialTicks');
+  for (let i = 0; i < 32; i++) {
+    const a = (i / 32) * Math.PI * 2;
+    const r1 = i % 8 === 0 ? 44 : 48, r2 = 53;
+    const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    ln.setAttribute('x1', 60 + Math.sin(a) * r1);
+    ln.setAttribute('y1', 60 - Math.cos(a) * r1);
+    ln.setAttribute('x2', 60 + Math.sin(a) * r2);
+    ln.setAttribute('y2', 60 - Math.cos(a) * r2);
+    ln.setAttribute('style', 'stroke:var(--track)');
+    ln.setAttribute('stroke-width', i % 8 === 0 ? 2 : 1.2);
+    g.appendChild(ln);
+  }
+})();
+
+function fmtTime(s) {
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+
+function render() {
+  const t = now();
+  const st = S.state;
+  const on = S.connected && S.booted && st !== null;
+  const inStage = on && st >= ST_LIGHT && st <= ST_HOLD;
+
+  // 연결 상태 (2초 넘게 아무것도 안 오면 응답 없음)
+  if (S.connected && !S.demo) {
+    if (t - S.lastRx > 2000) setLink('bad', '응답 없음');
+    else setLink('ok', '연결됨 · 19200 8E1');
+  }
+  $('rec').classList.toggle('off', !S.connected);
+  $('clock').textContent = S.connected ? clock() : '--:--:--';
+
+  // 상태 카드
+  const name = !S.connected ? '연결 대기' : on ? STATE_NAME[st] : '금고 응답 기다리는 중';
+  if ($('stateName').textContent !== name) {
+    $('stateName').textContent = name;
+    $('stateName').classList.remove('swap');
+    void $('stateName').offsetWidth;
+    $('stateName').classList.add('swap');
+  }
+  renderVault(on, st);
+  const FSM_ID = ['IDLE', 'CALIBRATE', 'STAGE_LIGHT', 'STAGE_DIAL', 'STAGE_HOLD', 'VAULT_OPEN', 'CAUGHT'];
+  $('fsmBadge').textContent = on ? `FSM ${st} · ${FSM_ID[st]}` : 'FSM —';
+  while (wire.rxTimes.length && t - wire.rxTimes[0] > 2000) wire.rxTimes.shift();
+  $('rxRate').textContent = (wire.rxTimes.length / 2).toFixed(1) + ' pkt/s';
+  $('rxDot').classList.toggle('on', S.connected && t - S.lastRx < 300);
+  $('stateCard').dataset.s = !on ? '' : ['idle', 'calib', 'light', 'dial', 'hold', 'open', 'caught'][st] || '';
+  if (!$('stateCard').dataset.s) delete $('stateCard').dataset.s;
+  $('stateDesc').textContent = !S.connected ? '[연결]을 눌러 금고(UNO)의 포트를 선택하세요.' : on ? STATE_DESC[st] : 'UNO가 재부팅되는 데 2초 정도 걸립니다.';
+  if (!on || st === ST_IDLE) $('causeBadge').hidden = true;
+  $('stateCard').classList.toggle('win', on && st === ST_OPEN);
+  $('stateCard').classList.toggle('lose', on && st === ST_CAUGHT);
+  $('startBtn').disabled = !(on && st === ST_IDLE);
+  $('resetBtn').disabled = !(on && st !== ST_IDLE);
+
+  if (inStage) {
+    S.timeLimit = Math.max(S.timeLimit, S.left);
+    $('timeLeft').textContent = fmtTime(S.left);
+    $('timeLeft').classList.toggle('warn', S.left <= 15);
+    $('timeBar').style.width = (S.left / S.timeLimit) * 100 + '%';
+  } else {
+    $('timeLeft').textContent = '--:--';
+    $('timeLeft').classList.remove('warn');
+    $('timeBar').style.width = '0';
+  }
+
+  $('strikeNum').textContent = on ? S.strikes : 0;
+  $('strikeNum').classList.toggle('hot', on && S.strikes > 0);
+  $('strikeMax').textContent = S.maxStrikes;
+  const dots = $('strikeDots');
+  if (dots.children.length !== S.maxStrikes) {
+    dots.innerHTML = '';
+    for (let i = 0; i < S.maxStrikes; i++) dots.appendChild(document.createElement('i'));
+  }
+  [...dots.children].forEach((d, i) => d.classList.toggle('on', on && i < S.strikes));
+
+  // 진행 단계
+  const curStage = st === ST_LIGHT ? 1 : st === ST_DIAL ? 2 : st === ST_HOLD ? 3 : st === ST_OPEN ? 4 : 0;
+  document.querySelectorAll('.step').forEach((el) => {
+    const s = Number(el.dataset.s);
+    el.className = 'step' + (s === 4 ? ' vault' : '');
+    if (!on) return;
+    if (st === ST_OPEN) el.classList.add('done');
+    else if (st === ST_CAUGHT) { if (s === 4) el.classList.add('fail'); }
+    else if (s < curStage) el.classList.add('done');
+    else if (s === curStage) el.classList.add('cur');
+  });
+  document.querySelectorAll('.steps .line').forEach((ln, i) => {
+    ln.classList.toggle('done', on && (st === ST_OPEN || i + 1 < curStage));
+  });
+
+  // 순찰·암흑 표시
+  const patrolOn = inStage && (S.activeBits & 1);
+  const darkOn = inStage && (S.activeBits & 2);
+  $('patrolBadge').hidden = !patrolOn;
+  $('cctv').classList.toggle('live', S.connected);
+  $('cctv').classList.toggle('patrol', !!patrolOn);
+  $('cctv').classList.toggle('dark', !!darkOn);
+  $('darkBadge').hidden = !darkOn;
+  if (darkOn && S.darkEnd > t) $('darkBadge').textContent = `암흑 ${((S.darkEnd - t) / 1000).toFixed(1)}s`;
+  else $('darkBadge').textContent = '암흑';
+
+  // 스킬
+  const skills = [
+    [CMD.SKILL_PATROL, 'skPatrol', 0x01, inStage, '게임 중에만', patrolOn],
+    [CMD.SKILL_RECODE, 'skRecode', 0x02, on && (st === ST_LIGHT || st === ST_DIAL), '1·2단계에서만', false],
+    [CMD.SKILL_DARK, 'skDark', 0x04, inStage, '게임 중에만', darkOn],
+  ];
+  for (const [cmd, id, bit, allowed, why, active] of skills) {
+    const btn = $(id), stEl = $(id + 'St'), cd = $(id + 'Cd');
+    const cooling = (S.cooldownBits & bit) || S.cdEnd[cmd] > t;
+    btn.disabled = !allowed || cooling;
+    btn.classList.toggle('active', !!active);
+    stEl.className = 'st';
+    if (active) { stEl.textContent = '진행 중'; stEl.classList.add('gold'); }
+    else if (allowed && cooling && S.cdEnd[cmd] > t) stEl.textContent = ((S.cdEnd[cmd] - t) / 1000).toFixed(1) + 's';
+    else if (allowed && cooling) stEl.textContent = '쿨타임';
+    else if (allowed) { stEl.textContent = '준비'; stEl.classList.add('gold'); }
+    else stEl.textContent = on ? why : '';
+    cd.style.width = allowed && S.cdEnd[cmd] > t ? ((S.cdEnd[cmd] - t) / CD_MS[cmd]) * 100 + '%' : '0';
+  }
+
+  // 센서 패널: 지금 단계에 쓰는 센서만 강조
+  const focus = { [ST_LIGHT]: ['sLight'], [ST_DIAL]: ['sDial', 'sClimate'], [ST_HOLD]: ['sHold'] }[st] || null;
+  ['sLight', 'sDial', 'sHold', 'sClimate'].forEach((id) => {
+    $(id).classList.toggle('focus', !!(inStage && focus && focus.includes(id)));
+    $(id).classList.toggle('dim', !!(inStage && focus && !focus.includes(id)));
+  });
+  $('hintState').textContent = on && (S.activeBits & 4) ? '입김 힌트 사용함' : '입김 힌트 사용 전';
+
+  renderSensors();
+  renderCoach(on, st, t);
+  renderAlarm(on, st, t);
+
+  // 통신 통계
+  $('stTx').textContent = S.stats.tx;
+  $('stRx').textContent = S.stats.rx;
+  $('stAck').textContent = S.stats.ack;
+  $('stNak').textContent = S.stats.nak;
+  $('stBad').textContent = S.stats.bad;
+  $('stBad').classList.toggle('red', S.stats.bad > 0);
+  $('pingBtn').disabled = $('rawSend').disabled = $('cfgApply').disabled = !S.connected;
+  document.querySelectorAll('#faults button').forEach((b) => { b.disabled = !S.connected || (b.dataset.f === 'cool' && !inStage); });
+}
+
+function renderSensors() {
+  const s = S.sensor;
+  if (!s) {
+    ['lightState', 'ldrVal', 'ldrTh', 'potVal', 'distVal', 'humVal', 'tempVal'].forEach((id) => { $(id).textContent = '—'; });
+    $('dialVal').innerHTML = '—<small>/ 32칸</small>';
+    $('lamp').classList.remove('lit');
+    $('ldrFill').style.width = '0';
+    $('distMark').hidden = true;
+    drawSpark();
+    return;
+  }
+
+  // 광신호: 1단계에서는 펌웨어가 판정한 값, 그 밖에는 보정값으로 대략 판단
+  let lit;
+  let th = null;
+  if (S.calib) th = Math.round(S.calib.amb + (S.calib.led - S.calib.amb) * S.lightMargin / 100);
+  if (S.state === ST_LIGHT) lit = !s.blocked;
+  else lit = th !== null ? s.ldr >= th : null;
+  $('lamp').classList.toggle('lit', lit === true);
+  $('lightState').textContent = lit === null ? '보정 전' : lit ? '빛 감지' : '가려짐';
+  $('lightState').classList.toggle('blocked', lit === false);
+  $('ldrVal').textContent = s.ldr;
+  $('ldrTh').textContent = th === null ? '—' : th;
+  $('ldrFill').style.width = (s.ldr / 1023) * 100 + '%';
+  const showCal = !!S.calib;
+  $('ldrAmb').hidden = $('ldrLed').hidden = $('ldrThMark').hidden = !showCal;
+  if (showCal) {
+    $('ldrAmb').style.left = (S.calib.amb / 1023) * 100 + '%';
+    $('ldrLed').style.left = (S.calib.led / 1023) * 100 + '%';
+    $('ldrThMark').style.left = (th / 1023) * 100 + '%';
+    $('calibText').textContent = `주변광 ${S.calib.amb} · LED광 ${S.calib.led}`;
+  } else {
+    $('calibText').textContent = '보정 전';
+  }
+
+  // 다이얼 (펌웨어와 같은 계산: pot × 32 / 1024)
+  const notch = Math.floor((s.pot * 32) / 1024);
+  $('dialVal').innerHTML = `${notch}<small>/ 32칸</small>`;
+  $('potVal').textContent = s.pot;
+  $('dialHand').setAttribute('transform', `rotate(${(notch / 32) * 360} 60 60)`);
+
+  // 거리
+  if (s.dist === 0) {
+    $('distVal').innerHTML = '측정 안 됨';
+    $('distMark').hidden = true;
+  } else {
+    $('distVal').innerHTML = `${s.dist}<small>mm</small>`;
+    $('distMark').hidden = false;
+    $('distMark').style.left = Math.min(100, (s.dist / 300) * 100) + '%';
+  }
+
+  // 온습도 (값을 아직 못 읽었으면 0으로 옴)
+  if (s.hum === 0 && s.temp === 0) {
+    $('humVal').textContent = '—';
+    $('tempVal').textContent = '—';
+  } else {
+    $('humVal').innerHTML = `${(s.hum / 10).toFixed(1)}<small>%</small>`;
+    $('tempVal').innerHTML = `${(s.temp / 10).toFixed(1)}<small>℃</small>`;
+  }
+  drawSpark();
+}
+
+// 습도 그래프 (최근 30초). 입김을 불면 튀어 오르는 게 보인다.
+function drawSpark() {
+  const c = $('humSpark');
+  const w = c.clientWidth, h = c.clientHeight;
+  if (!w) return;
+  const dpr = window.devicePixelRatio || 1;
+  if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const css = getComputedStyle(document.documentElement);
+  const gold = css.getPropertyValue('--gold-rgb').trim();
+  g.strokeStyle = css.getPropertyValue('--line').trim();
+  g.beginPath(); g.moveTo(0, h - 0.5); g.lineTo(w, h - 0.5); g.stroke();
+  const a = S.hum;
+  if (a.length < 2) return;
+  let lo = Math.min(...a), hi = Math.max(...a);
+  if (hi - lo < 6) { const m = (hi + lo) / 2; lo = m - 3; hi = m + 3; }   // 작은 흔들림이 크게 보이지 않게 최소 6%p 폭
+  const x = (i) => (i / 149) * w;
+  const y = (v) => h - 4 - ((v - lo) / (hi - lo)) * (h - 8);
+  const off = 150 - a.length;
+  g.beginPath();
+  a.forEach((v, i) => (i ? g.lineTo(x(i + off), y(v)) : g.moveTo(x(i + off), y(v))));
+  g.strokeStyle = `rgb(${gold})`;
+  g.lineWidth = 1.5;
+  g.stroke();
+  g.lineTo(x(a.length - 1 + off), h); g.lineTo(x(off), h); g.closePath();
+  g.fillStyle = `rgba(${gold}, .10)`;
+  g.fill();
+}
+
+// 테마 (밝게 / 어둡게). 고른 값은 이 브라우저에 기억해 둔다.
+function setTheme(t) {
+  if (t === 'dark') document.documentElement.dataset.theme = 'dark';
+  else delete document.documentElement.dataset.theme;
+  $('themeBtn').textContent = t === 'dark' ? '밝게' : '어둡게';
+  try { localStorage.setItem('t328-theme', t); } catch {}
+  drawSpark();
+}
+$('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+try { setTheme(localStorage.getItem('t328-theme') || 'light'); } catch { setTheme('light'); }
+
+setInterval(render, 100);
+window.addEventListener('resize', drawSpark);
+
+// === 데모 모드 (?demo) ===
+// 보드 없이 화면을 확인하기 위한 가짜 UNO. 실제 펌웨어와 같은 패킷을 만들어 rx.feed()로 넣는다.
+// 게임 규칙은 흉내만 낸다 (단계는 시간이 지나면 넘어감).
+
+const demo = {
+  st: 0, strikes: 0, max: 3, limit: 120, t0: 0, nextStage: 0,
+  cd: { 0x20: 0, 0x21: 0, 0x22: 0 }, patrolEnd: 0, darkEnd: 0, hint: false,
+  pot: 300, dist: 0, hum: 41.0, breath: 0, timers: [],
+  out(cmd, data = []) { buildPacket(cmd, data).forEach((b) => rx.feed(b)); },
+  status() {
+    const t = now();
+    const left = this.st >= 2 && this.st <= 4 ? Math.max(0, this.limit - Math.floor((t - this.t0) / 1000)) : 0;
+    const cd = (this.cd[0x20] > t ? 1 : 0) | (this.cd[0x21] > t ? 2 : 0) | (this.cd[0x22] > t ? 4 : 0);
+    const act = (this.patrolEnd > t ? 1 : 0) | (this.darkEnd > t ? 2 : 0) | (this.hint ? 4 : 0);
+    const stage = this.st >= 2 && this.st <= 4 ? this.st - 1 : 0;
+    this.out(RSP.STATUS, [this.st, stage, this.strikes, this.max, left >> 8, left & 255, cd, act]);
+  },
+  setState(st, cause) { this.st = st; this.out(RSP.EVT_STATE, [st, cause]); },
+  receive(bytes) {
+    // 테스트용 오류 패킷도 실제 펌웨어처럼 NAK로 답한다
+    setTimeout(() => {
+      const [, cmd = 0, len = 0] = bytes;
+      if (len > 16) return this.out(RSP.NAK, [cmd, 0x02]);
+      if (bytes.length < len + 5) return this.out(RSP.NAK, [cmd, 0x09]);
+      const data = bytes.slice(3, 3 + len);
+      if (bytes[bytes.length - 1] !== ETX) return this.out(RSP.NAK, [cmd, 0x01]);
+      let chk = cmd ^ len; data.forEach((b) => { chk ^= b; });
+      if (chk !== bytes[3 + len]) return this.out(RSP.NAK, [cmd, 0x06]);
+      this.run(cmd, data);
+    }, 8);
+  },
+  run(cmd, d) {
+    const t = now();
+    const need = { 0x30: 3, 0x31: 2, 0x32: 2 };
+    if (CMD_NAME[cmd] && cmd < 0x80 && (need[cmd] || 0) !== d.length) return this.out(RSP.NAK, [cmd, 0x04]);
+    const inStage = this.st >= 2 && this.st <= 4;
+    const ack = () => this.out(RSP.ACK, [cmd]);
+    const nak = (e) => this.out(RSP.NAK, [cmd, e]);
+    switch (cmd) {
+      case CMD.PING: return ack();
+      case CMD.GET_STATUS: return this.status();
+      case CMD.SET_STREAM: return ack();
+      case CMD.SET_CONFIG: {
+        const c = CONFIG[d[0]], v = u16(d, 1);
+        if (!c || v < c.min || v > c.max) return nak(0x05);
+      }
+        if (d[0] === 0) this.limit = u16(d, 1);
+        if (d[0] === 1) this.max = u16(d, 1);
+        return ack();
+      case CMD.TEST_OUTPUT: return this.st === 0 ? ack() : nak(0x07);
+      case CMD.GAME_START:
+        if (this.st !== 0) return nak(0x07);
+        ack();
+        this.strikes = 0; this.hint = false;
+        this.setState(1, 0);
+        setTimeout(() => {
+          this.out(RSP.EVT_CALIB, [0, 200, 3, 32]);
+          this.t0 = now();
+          this.setState(2, 2);
+          this.nextStage = now() + 14000;
+        }, 900);
+        return;
+      case CMD.GAME_RESET:
+        ack(); this.setState(0, 0);
+        this.cd = { 0x20: 0, 0x21: 0, 0x22: 0 }; this.patrolEnd = this.darkEnd = 0;
+        return;
+      case CMD.SKILL_PATROL:
+      case CMD.SKILL_DARK:
+      case CMD.SKILL_RECODE:
+        if (!inStage || (cmd === CMD.SKILL_RECODE && this.st === 4)) return nak(0x07);
+        if (this.cd[cmd] > t) return nak(0x08);
+        this.cd[cmd] = t + CD_MS[cmd];
+        if (cmd === CMD.SKILL_PATROL) this.patrolEnd = t + PATROL_TOTAL_MS;
+        if (cmd === CMD.SKILL_DARK) this.darkEnd = t + DARK_MS;
+        return ack();
+      default:
+        return nak(0x03);
+    }
+  },
+  tick() {
+    const t = now();
+    // 가짜 센서 값
+    const phase = t / 1000;
+    this.pot = Math.max(0, Math.min(1023, this.pot + Math.round((Math.random() - 0.5) * 40)));
+    this.dist = this.st === 4 ? Math.round(118 + Math.sin(phase * 1.3) * 22) : Math.round(240 + Math.sin(phase) * 8);
+    if (this.st === 3 && !this.hint && t - this.t0 > 20000) {
+      this.breath = 6.5; this.hint = true;
+      this.out(RSP.EVT_HINT, [0, 52]);
+    }
+    this.breath *= 0.96;
+    this.hum = 41 + Math.sin(phase / 7) * 0.3 + this.breath;
+    const blocked = this.st === 2 && Math.sin(phase * 3) > 0.6 ? 1 : 0;
+    const ldr = blocked ? 30 + Math.round(Math.random() * 6) : 790 + Math.round(Math.random() * 10);
+    const temp = 235, hum = Math.round(this.hum * 10);
+    this.out(RSP.SENSOR, [this.pot >> 8, this.pot & 255, ldr >> 8, ldr & 255, this.dist >> 8, this.dist & 255,
+      temp >> 8, temp & 255, hum >> 8, hum & 255, blocked]);
+
+    // 가짜 진행: 일정 시간마다 단계 통과, 순찰 중에 가끔 적발
+    if (this.st >= 2 && this.st <= 4) {
+      if (this.patrolEnd > t && this.patrolEnd - t < 1500 && !this.caughtThisPatrol) {
+        this.caughtThisPatrol = true;
+        this.strikes++;
+        this.out(RSP.EVT_STRIKE, [2, this.strikes]);
+        if (this.strikes >= this.max) return this.setState(6, 2);
+      }
+      if (this.patrolEnd < t) this.caughtThisPatrol = false;
+      if (t > this.nextStage) {
+        this.out(RSP.EVT_STAGE, [this.st - 1]);
+        if (this.st === 4) this.setState(5, 2);
+        else { this.setState(this.st + 1, 2); this.nextStage = t + 14000; }
+      }
+      if (this.limit - (t - this.t0) / 1000 <= 0) {
+        this.out(RSP.EVT_STRIKE, [3, this.strikes]);
+        this.setState(6, 2);
+      }
+    }
+  },
+};
+
+function demoConnect() {
+  onConnected();
+  demo.out(RSP.STATUS, [0, 0, 0, 3, 0, 0, 0, 0]);   // 부팅 STATUS
+  demo.timers.push(setInterval(() => S.connected && demo.tick(), 200));
+}
+function demoDisconnect() {
+  demo.timers.forEach(clearInterval);
+  demo.timers = [];
+  onDisconnected();
+}
+
+if (new URLSearchParams(location.search).has('demo')) {
+  S.demo = true;
+  setLink('demo', '데모 모드');
+  $('connectBtn').textContent = '데모 시작';
+}
+render();
+</script>
+</body>
+</html>

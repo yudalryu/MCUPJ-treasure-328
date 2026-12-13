@@ -94,7 +94,7 @@ python tools/heist_cli.py COM5
 | 항목 | 위치 |
 |---|---|
 | PlatformIO 프로젝트 | [`platformio.ini`](platformio.ini), [`src/`](src), [`include/`](include) |
-| PC 프로그램 | [`tools/heist_cli.py`](tools/heist_cli.py) (점검용 명령줄 도구), 경비원 대시보드 (추가 예정) |
+| PC 프로그램 | [`tools/dashboard.html`](tools/dashboard.html) (경비원 대시보드, Chrome·Edge), [`tools/heist_cli.py`](tools/heist_cli.py) (점검용 명령줄 도구) |
 | 개발 과정 | 기능 단위로 나눈 커밋 기록 |
 
 ### 2) 결과보고서 항목
@@ -118,6 +118,7 @@ src/hw.cpp           센서·액추에이터·ISR (하드웨어 계층)
 src/game.cpp         게임 상태 머신 (FSM)
 src/protocol.cpp     패킷 수신 상태 머신, 응답·이벤트 송신
 docs/                문서와 그림 (위 '문서' 참고)
+tools/dashboard.html 경비원 대시보드 (Web Serial)
 tools/heist_cli.py   점검용 명령줄 도구
 ```
 
