@@ -624,12 +624,23 @@ static void drawRing() {
       break;
 
     case ST_VAULT_OPEN: {
-      // 무지개 여섯 색이 돌아감
-      const uint8_t RAINBOW[6][3] = { {255, 0, 0}, {255, 120, 0}, {255, 255, 0},
-                                      {0, 255, 0}, {0, 0, 255},  {150, 0, 255} };
-      for (uint8_t i = 0; i < NEOPIXEL_COUNT; i++) {
-        uint8_t c = (i + now / 100) % 6;
-        hw_ringPixel(i, RAINBOW[c][0], RAINBOW[c][1], RAINBOW[c][2]);
+      // 승리 연출 3막: ① 0.9초 흰 섬광 → ② 4초 무지개 회전 → ③ 금빛 별 세 개가 꼬리를 달고 회전
+      if (t < 900) {
+        if ((t / 150) % 2 == 0) hw_ringFill(255, 255, 255);
+      } else if (t < 4900) {
+        const uint8_t RAINBOW[6][3] = { {255, 0, 0}, {255, 120, 0}, {255, 255, 0},
+                                        {0, 255, 0}, {0, 0, 255},  {150, 0, 255} };
+        for (uint8_t i = 0; i < NEOPIXEL_COUNT; i++) {
+          uint8_t c = (i + now / 100) % 6;
+          hw_ringPixel(i, RAINBOW[c][0], RAINBOW[c][1], RAINBOW[c][2]);
+        }
+      } else {
+        uint8_t head = (now / 90) % NEOPIXEL_COUNT;
+        for (uint8_t k = 0; k < 3; k++) {
+          uint8_t p = head + k * NEOPIXEL_COUNT / 3;
+          hw_ringPixel(p, 255, 170, 0);                       // 별
+          hw_ringPixel(p + NEOPIXEL_COUNT - 1, 70, 40, 0);    // 꼬리
+        }
       }
       break;
     }
