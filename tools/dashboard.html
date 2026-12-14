@@ -1004,6 +1004,33 @@
   .sensor .sub { font-size: 12.5px; }
   #sLight .sb { gap: 14px; }
   #sLight:has(#lightProg:not([hidden])) .sub { display: none; }
+  /* 화면이 낮으면(노트북) 단계 표시 줄을 숨겨 센서 칸 자리를 확보. 지금 단계는 상태 이름과 센서 칩으로 보임 */
+  @media (max-height: 900px) { #stateCard .steps { display: none; } }
+
+  /* ---- 9차: 결말 연출, 할 일 줄바꿈 ---- */
+  .todo b { display: inline !important; font-size: inherit !important; margin: 0 !important; }
+  .ending { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; cursor: pointer; overflow: hidden; }
+  .ending.on { display: grid; animation: fadeIn .25s ease-out; }
+  .ending.win  { background: radial-gradient(circle at 50% 45%, rgba(202, 138, 4, .96), rgba(20, 14, 0, .97) 72%); }
+  .ending.lose { background: rgba(60, 0, 0, .82); animation: fadeIn .25s ease-out, sirenBg 0.6s steps(2) infinite; }
+  @keyframes sirenBg { 0% { background: rgba(127, 0, 0, .95); } 100% { background: rgba(10, 20, 90, .95); } }
+  .ending .burst { position: absolute; width: 160vmax; height: 160vmax; left: 50%; top: 45%; transform: translate(-50%, -50%);
+    background: repeating-conic-gradient(rgba(255,255,255,.16) 0 8deg, transparent 8deg 20deg); animation: burstSpin 14s linear infinite; }
+  .ending.lose .burst { background: repeating-conic-gradient(rgba(255,255,255,.07) 0 6deg, transparent 6deg 30deg); }
+  @keyframes burstSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  .end-card { position: relative; text-align: center; color: #fff; animation: endPop .7s cubic-bezier(.2, 1.6, .4, 1) both; }
+  @keyframes endPop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .end-kicker { font: 800 15px var(--mono); letter-spacing: .2em; opacity: .85; }
+  .end-title { font-size: clamp(64px, 12vw, 150px); font-weight: 900; line-height: 1.05; letter-spacing: -.02em; text-shadow: 0 6px 40px rgba(0,0,0,.45); }
+  .ending.win .end-title { color: #fde047; }
+  .ending.lose .end-title { color: #fff; }
+  .end-sub { font-size: clamp(18px, 2.2vw, 28px); font-weight: 800; margin-top: 6px; }
+  .end-stats { display: flex; gap: 14px; justify-content: center; margin-top: 18px; }
+  .end-stats span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); border-radius: 99px; padding: 6px 16px; font-size: 16px; }
+  .end-stats b { display: inline !important; font-size: 20px; margin-left: 4px; }
+  .end-hint { margin-top: 22px; opacity: .75; font-size: 14px; }
+  .end-sub .reveal { display: inline-block; margin-top: 12px; padding: 6px 20px; border-radius: 99px; background: #fde047; color: #1a1300;
+    font-size: clamp(20px, 2.6vw, 32px); animation: stepBreath 1.4s ease-in-out infinite; }
 </style>
 </head>
 <body>
@@ -1210,8 +1237,8 @@
     <div class="panel">
       <div class="ph">게임 설정 <span class="r">SET_CONFIG (0x30)</span></div>
       <div class="presets">
-        <button class="btn pcard demo" data-preset="demo"><em>시연 추천</em><b>시연용</b><span>60초 · 경고 3회</span><small>처음 하는 사람도 1분 안에 한 판</small></button>
-        <button class="btn pcard" data-preset="easy"><b>쉬움</b><span>180초 · 경고 5회</span><small>천천히 규칙을 익힐 때</small></button>
+        <button class="btn pcard demo" data-preset="demo"><em>시연 추천</em><b>시연용</b><span>90초 · 경고 3회</span><small>손 높이 ±35mm · 다이얼 ±2칸 (넉넉하게)</small></button>
+        <button class="btn pcard" data-preset="easy"><b>쉬움</b><span>180초 · 경고 5회</span><small>손 높이 ±45mm · 다이얼 ±3칸</small></button>
         <button class="btn pcard" data-preset="normal"><b>보통</b><span>120초 · 경고 3회</span><small>기본 난이도</small></button>
         <button class="btn pcard" data-preset="hard"><b>어려움</b><span>90초 · 경고 2회</span><small>두 번 걸리면 끝</small></button>
       </div>
@@ -1380,6 +1407,17 @@
       <button class="btn ghost" id="introClose">닫기 <span class="key n">Esc</span></button>
       <button class="btn primary big-go" id="introGo">작전 개시 <span class="key n">Enter</span></button>
     </div>
+  </div>
+</div>
+
+<div class="ending" id="ending" aria-live="assertive">
+  <div class="burst"></div>
+  <div class="end-card">
+    <div class="end-kicker" id="endKicker">CASE CLOSED</div>
+    <div class="end-title" id="endTitle">금고가 열렸다!</div>
+    <div class="end-sub" id="endSub">도둑 승리</div>
+    <div class="end-stats" id="endStats"></div>
+    <div class="end-hint">아무 곳이나 누르면 닫혀요 · SW1 또는 [리셋]으로 다음 판</div>
   </div>
 </div>
 
@@ -1858,7 +1896,7 @@ function describe(cmd, d, isTx) {
     case RSP.EVT_HINT: return `${n} +${(u16(d, 0) / 10).toFixed(1)}%p`;
     case RSP.EVT_CALIB: return `${n} 주변광 ${u16(d, 0)}, LED광 ${u16(d, 2)}`;
     case RSP.EVT_SWITCH: return `${n} SW${d[0]}`;
-    case RSP.SENSOR: return `${n} 다이얼 ${u16(d, 0)}, 조도 ${u16(d, 2)}, 거리 ${u16(d, 4)}mm, ${(s16(d, 6) / 10).toFixed(1)}℃, ${(s16(d, 8) / 10).toFixed(1)}%, ${d[10] ? '가려짐' : '빛'}`;
+    case RSP.SENSOR: return `${n} 다이얼 ${u16(d, 0)}, 조도 ${u16(d, 2)}, 거리 ${u16(d, 4)}mm, ${(s16(d, 6) / 10).toFixed(1)}℃, ${(s16(d, 8) / 10).toFixed(1)}%, ${d[10] ? '가려짐' : '빛'}${d.length >= 13 ? `, ${d[11] + 1}번째 자리 ${d[12]}번 가림` : ''}`;
     case RSP.STATUS: return `${n} ${STATE_NAME[d[0]] || d[0]} · 경고 ${d[2]}/${d[3]} · ${u16(d, 4)}초`;
     default: return isTx || d.length === 0 ? n : `${n} [${d.map(hex).join(' ')}]`;
   }
@@ -2092,8 +2130,8 @@ document.querySelectorAll('#faults button').forEach((b) => { b.onclick = () => r
 
 // === 난이도 프리셋 ===
 const PRESETS = {
-  demo:   [60, 3, 50, 15, 1],
-  easy:   [180, 5, 50, 25, 2],
+  demo:   [90, 3, 50, 35, 2],    // 시연: 처음 하는 사람도 통과하도록 손 높이 ±35mm, 다이얼 ±2칸
+  easy:   [180, 5, 50, 45, 3],
   normal: [120, 3, 50, 15, 1],
   hard:   [90, 2, 50, 10, 0],
 };
@@ -2137,8 +2175,17 @@ function updateWire(dir, bytes, text, err, periodic) {
   if (!periodic) wire.lastImportant[dir] = t;
   const el = $(dir === 'tx' ? 'lastTx' : 'lastRx');
   el.className = 'pk ' + dir + (err ? ' err' : '');
-  el.querySelector('.hx').textContent = bytes.map(hex).join(' ') || '—';
-  el.querySelector('.ds').textContent = text;
+  // 띠는 한 줄이라 길면 잘림: 바이트는 앞 5개 … 끝 2개만, 센서 스트림은 짧은 요약으로. 전체는 마우스를 올리면 보임
+  const full = bytes.map(hex).join(' ');
+  const hx = bytes.length > 9 ? bytes.slice(0, 5).map(hex).join(' ') + ' … ' + bytes.slice(-2).map(hex).join(' ') : full;
+  let ds = text;
+  if (bytes[1] === RSP.SENSOR && bytes.length >= 16) {
+    const d = bytes.slice(3, 3 + bytes[2]);
+    ds = `SENSOR 다이얼 ${u16(d, 0)} · 조도 ${u16(d, 2)} · ${u16(d, 4)}mm` + (d.length >= 13 && S.state === ST_LIGHT ? ` · ${d[11] + 1}번째 ${d[12]}회` : '');
+  }
+  el.querySelector('.hx').textContent = hx || '—';
+  el.querySelector('.ds').textContent = ds;
+  el.title = full + '\n' + text;
   if (!periodic) { void el.offsetWidth; el.classList.add('flash'); }
 }
 $('wireOpen').onclick = () => document.querySelector('nav button[data-tab=test]').click();
@@ -2399,6 +2446,8 @@ function render() {
   $('stateCard').classList.toggle('lose', on && st === ST_CAUGHT);
   $('startBtn').disabled = !(on && st === ST_IDLE);
   calibPopup(on ? st : -1);
+  if (on && st >= ST_LIGHT && st <= ST_HOLD && S.left > 0) S.leftSnap = S.left;   // 결말 화면의 "걸린 시간"용
+  endingPopup(on ? st : -1);
   $('resetBtn').disabled = !(on && st !== ST_IDLE);
 
   if (inStage) {
@@ -2630,6 +2679,25 @@ function calibPopup(st) {
   }
   calibPrev = st;
 }
+
+// 결말 연출: 금고가 열리거나 검거되면 화면 전체에 큰 결과 화면을 띄움 (6초 뒤 또는 클릭하면 닫힘)
+let endPrev = -1, endHideT = 0;
+function endingPopup(st) {
+  if (st === endPrev) return;
+  const was = endPrev; endPrev = st;
+  if (!(st === ST_OPEN || st === ST_CAUGHT) || !(was >= ST_LIGHT && was <= ST_HOLD)) return;
+  const win = st === ST_OPEN;
+  const used = Math.max(0, (S.timeLimit || 0) - (S.leftSnap || 0));
+  $('endKicker').textContent = win ? 'CASE FILE · 금고 328호 · 열림' : 'CASE FILE · 금고 328호 · 방어 성공';
+  $('endTitle').textContent = win ? '금고가 열렸다!' : '검거!';
+  $('endSub').innerHTML = win ? '도둑 승리 · 세 겹의 보안장치를 모두 뚫었다<br><span class="reveal">보물의 정체를 확인해 보세요!</span>' : '경비원 승리 · 도둑이 관제실 CCTV에 잡혔다';
+  $('endStats').innerHTML = `<span>경고 <b>${S.strikes}/${S.maxStrikes}</b></span>` + (S.timeLimit ? `<span>걸린 시간 <b>${used}초</b></span>` : '');
+  const el = $('ending');
+  el.className = 'ending on ' + (win ? 'win' : 'lose');
+  clearTimeout(endHideT);
+  endHideT = setTimeout(() => el.classList.remove('on'), 6000);
+}
+$('ending').onclick = () => $('ending').classList.remove('on');
 
 // 습도 그래프 (최근 30초). 입김을 불면 튀어 오르는 게 보인다.
 function drawSpark() {
