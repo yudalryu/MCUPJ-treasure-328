@@ -29,6 +29,13 @@ static volatile uint32_t lastPressMs[2] = {0, 0};
 static volatile bool armed[2] = {true, true};
 static uint32_t releasedSince[2] = {0, 0};
 const uint16_t RELEASE_STABLE_MS = 50;
+// 실제 보드에서 조도센서를 가릴 때(부저 "삑")마다 SW2가 저절로 눌린 것처럼 잡혔다.
+// 부저 전류가 GND를 흔들 때 내부 풀업(약 35kΩ)만 걸린 D3에 짧은 잡음 펄스가 생겨 FALLING으로 보인 것.
+// 그래서 ISR은 "눌린 것 같다(pending)"까지만 표시하고, loop()에서 핀이 20ms 이상 LOW로 유지될 때만 진짜 누름으로 인정한다.
+// 잡음 펄스는 수 µs라 이 확인을 통과하지 못하고, 사람 손가락은 최소 수십 ms를 누른다.
+static volatile bool     pending[2] = {false, false};
+static volatile uint32_t pendingSince[2] = {0, 0};
+const uint16_t PRESS_CONFIRM_MS = 20;
 
 // update()가 주기적으로 읽어 둔 센서 값. 게임 코드는 이 값만 쓴다.
 static uint16_t potVal = 0, ldrVal = 0, distVal = 0;
@@ -48,7 +55,8 @@ static void onStartPressed() {
   if (armed[0] && now - lastPressMs[0] > DEBOUNCE_MS) {
     armed[0] = false;
     lastPressMs[0] = now;
-    swFlags |= SW_START;
+    pending[0] = true;
+    pendingSince[0] = now;
   }
 }
 
@@ -57,7 +65,8 @@ static void onConfirmPressed() {
   if (armed[1] && now - lastPressMs[1] > DEBOUNCE_MS) {
     armed[1] = false;
     lastPressMs[1] = now;
-    swFlags |= SW_CONFIRM;
+    pending[1] = true;
+    pendingSince[1] = now;
   }
 }
 
@@ -120,7 +129,21 @@ void hw_init() {
 // 버튼이 떨어진 채로 50ms 유지되면 다음 누름을 받을 수 있게 다시 연다
 static void rearmButtons(uint32_t now) {
   const uint8_t pins[2] = { PIN_SW_START, PIN_SW_CONFIRM };
+  const uint8_t bits[2] = { SW_START, SW_CONFIRM };
   for (uint8_t i = 0; i < 2; i++) {
+    // ISR이 잡은 눌림을 확인: 20ms 동안 계속 LOW면 진짜, 그 전에 HIGH로 돌아가면 잡음으로 버림
+    if (pending[i]) {
+      if (digitalRead(pins[i]) == HIGH) {
+        pending[i] = false;                                   // 잡음 펄스: 없던 일로 하고 바로 다시 받을 수 있게
+        armed[i] = true;
+        lastPressMs[i] = 0;
+      } else if (now - pendingSince[i] >= PRESS_CONFIRM_MS) {
+        pending[i] = false;
+        noInterrupts();
+        swFlags |= bits[i];
+        interrupts();
+      }
+    }
     if (digitalRead(pins[i]) == HIGH) {                 // 풀업이라 떼면 HIGH
       if (releasedSince[i] == 0) releasedSince[i] = now | 1;
       else if (!armed[i] && now - releasedSince[i] >= RELEASE_STABLE_MS) armed[i] = true;
