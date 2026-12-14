@@ -46,19 +46,19 @@
     --track: #c3cad3;
     --shadow: 0 1px 2px rgba(20, 30, 45, .05);
     --grid: rgba(20, 30, 45, .045);
-    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, "D2Coding", monospace;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, "D2Coding", "Malgun Gothic", "Apple SD Gothic Neo", monospace;
     --sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   }
   [data-theme="dark"] {
     --bg: #0b0e13;
     --panel: #11161d;
     --panel-2: #151b23;
-    --line: #1f2731;
-    --line-2: #2a3340;
+    --line: #2a3442;
+    --line-2: #3a4555;
     --hover: #1a212b;
-    --text: #e2e7ee;
-    --muted: #8b95a4;
-    --dim: #5a6472;
+    --text: #f1f5f9;
+    --muted: #b4bdca;
+    --dim: #8590a0;
     --gold: #f59e0b;
     --gold-rgb: 245, 158, 11;
     --on-gold: #1a1300;
@@ -77,7 +77,7 @@
     --c-o: #f97316;
     --c-g: #22c55e;
     --c-r: #ef4444;
-    --track: #3a4554;
+    --track: #556274;
     --shadow: none;
     --grid: rgba(255, 255, 255, .028);
   }
@@ -768,6 +768,242 @@
   }
   ::-webkit-scrollbar { width: 8px; }
   ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 4px; }
+
+  /* ---- 12/14 시연 피드백 반영 ---- */
+  /* 큰 글자는 한글이 섞이므로 산세리프로 통일 (모노 글꼴의 한글 대체 글꼴이 PC마다 달라 깨져 보였음) */
+  .big { font-family: var(--sans); font-weight: 700; letter-spacing: -.01em; }
+  .sensor .sb { align-items: safe center; }
+  .sensor .sh { position: relative; z-index: 1; }
+  /* 센서마다 고유 색: 값과 게이지를 항상 그 색으로 */
+  #sClimate { --fc: #0891b2; --fct: #0e7490; }
+  [data-theme="dark"] #sClimate { --fc: #22d3ee; --fct: #22d3ee; }
+  [data-theme="dark"] #sLight { --fct: #fde047; }
+  .sensor .big { color: var(--fct); }
+  .sensor .big small { color: var(--muted); }
+  .scale { background: color-mix(in srgb, var(--fc, var(--gold)) 14%, var(--line)); }
+  .scale .fill { background: var(--fc, var(--gold)); opacity: .9; }
+  .scale .tick { width: 2px; background: var(--text); opacity: .55; }
+  #distMark { width: 4px; background: var(--fct); }
+  #lightState.blocked { color: var(--red) !important; }
+  #distVal.inzone { color: var(--green); }
+  #distVal.none { color: var(--dim); font-weight: 500; }
+  .sensor.dim { opacity: .6; }
+  /* 값이 바뀌면 카드가 그 센서 색으로 번쩍 + 오른쪽 위 점이 켜짐 */
+  .sensor { position: relative; }
+  .sensor::after {
+    content: ""; position: absolute; top: 12px; right: 12px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--fc); opacity: 0; transition: opacity .6s;
+  }
+  .sensor.live::after { opacity: 1; transition: none; box-shadow: 0 0 10px var(--fc); }
+  .sensor.live .sh span:last-child { margin-right: 18px; }
+  @keyframes sensePulse {
+    0%   { background: color-mix(in srgb, var(--fc) 28%, var(--panel-2)); }
+    100% { background: var(--panel-2); }
+  }
+  .sensor.pulse { animation: sensePulse .9s ease-out; }
+  /* 기록 패널이 작은 화면에서 안 보이던 문제 */
+  #feedPanel { min-height: 0; }
+  [data-theme="dark"] .feed .row.stage .tag { color: #0b0e13; }
+  @media (max-height: 920px) { .skill .d { display: none; } .skill { padding: 9px 14px; } }
+
+  /* 경고: 큰 원 + 남은 횟수 문장 */
+  .strikes { gap: 8px; }
+  .strikes i { width: 24px !important; height: 24px !important; border: 2.5px solid var(--line-2); }
+  .strikes i.on { background: var(--red); border-color: var(--red); box-shadow: 0 0 0 4px var(--red-soft); }
+  #strikeNum.hot { color: var(--red); }
+  .strike-hint { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--green); min-height: 18px; }
+  .strike-hint.some { color: var(--c-o); }
+  .strike-hint.last { color: var(--red); animation: pulse 1s ease-in-out infinite; }
+
+  /* 센서 카드: 윗선을 센서 색으로 굵게, 이름은 진하고 크게 */
+  .sensor { border: 1.5px solid color-mix(in srgb, var(--fc) 40%, var(--line)); border-top: 5px solid var(--fc); }
+  .sensor .sh span:first-child { color: var(--text); font-weight: 700; font-size: 15px; }
+  .sensor.focus { background: color-mix(in srgb, var(--fc) 9%, var(--panel-2)); }
+  [data-theme="dark"] .sensor.focus { background: color-mix(in srgb, var(--fc) 16%, var(--panel-2)); }
+
+  /* 게이지 눈금 글자: 흐리게 하지 않고 진하게 */
+  .scale-l { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  /* 초음파 목표 범위: 초록 테두리 띠로 확실히 구분 */
+  #sHold .scale .zone {
+    top: -6px; bottom: -6px; border: 2.5px solid var(--green); border-radius: 4px;
+    background: color-mix(in srgb, var(--green) 22%, transparent); z-index: 1;
+  }
+  #sHold .scale .mark { z-index: 2; }
+  #sHold .scale-l span:nth-child(2) { color: var(--green); font-weight: 800; font-size: 13px; }
+
+  /* 어두운 화면: 지금 단계를 카드 배경색으로 크게 표시 */
+  [data-theme="dark"] #stateCard[data-s="light"], [data-theme="dark"] #stateCard[data-s="dial"],
+  [data-theme="dark"] #stateCard[data-s="hold"], [data-theme="dark"] #stateCard[data-s="calib"] {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--sc) 26%, var(--panel)), color-mix(in srgb, var(--sc) 8%, var(--panel)) 75%);
+  }
+  #stateCard[data-s="light"] .state-name, #stateCard[data-s="dial"] .state-name, #stateCard[data-s="hold"] .state-name { font-size: 38px; }
+
+  /* ---- 2차 피드백: 일정한 테두리, 상태 표시, 센서 그림 ---- */
+  .sensor { border: 2px solid color-mix(in srgb, var(--fc) 55%, var(--line)) !important; }
+  .sensor.focus { border-color: var(--fc) !important; }
+  .sensor::after { display: none; }
+  .sensor .sh { align-items: center; }
+  .sensor .sh .chips { display: flex; align-items: center; gap: 6px; font-style: normal; }
+  .stat {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700;
+    padding: 2px 9px; border-radius: 99px; color: var(--muted); background: var(--hover); white-space: nowrap;
+  }
+  .stat::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .stat.ok  { color: var(--green); background: var(--green-soft); }
+  .stat.chg { color: var(--fct); background: color-mix(in srgb, var(--fc) 18%, transparent); }
+  .stat.bad { color: #fff; background: var(--red); animation: pulse 1s ease-in-out infinite; }
+  @media (max-height: 950px) { .sensor { padding: 12px 16px; } .sensor .sh span:first-child { font-size: 14px; } }
+
+  /* 그림 공통 */
+  .ico { width: 64px; height: 64px; flex: none; overflow: visible; }
+  .lamp { border: 0 !important; box-shadow: none !important; width: 64px !important; height: 64px !important; }
+  .lamp .rays line { stroke: var(--dim); stroke-width: 4; stroke-linecap: round; transition: stroke .2s; }
+  .lamp .core { fill: var(--dim); transition: fill .2s; }
+  .lamp .xmark { stroke: var(--red); stroke-width: 5; stroke-linecap: round; fill: none; opacity: 0; }
+  .lamp.lit .rays { transform-origin: 32px 32px; animation: raySpin 6s linear infinite; }
+  .lamp.lit .rays line { stroke: var(--c-y); }
+  .lamp.lit .core { fill: var(--c-y); filter: drop-shadow(0 0 8px var(--c-y)); }
+  .lamp.blocked .xmark { opacity: 1; }
+  .lamp.blocked .core { fill: var(--line-2); }
+  @keyframes raySpin { to { transform: rotate(360deg); } }
+
+  .us .body { fill: color-mix(in srgb, var(--c-p) 18%, var(--panel)); stroke: var(--c-p); stroke-width: 2; }
+  .us .eye { fill: var(--panel); stroke: var(--c-p); stroke-width: 2.5; }
+  .us .w { fill: none; stroke: var(--c-p); stroke-width: 3.5; stroke-linecap: round; opacity: .15; }
+  .us.on .w { animation: usWave 1.2s ease-out infinite; }
+  .us.on .w2 { animation-delay: .2s; }
+  .us.on .w3 { animation-delay: .4s; }
+  .us.ok .w, .us.ok .eye, .us.ok .body { stroke: var(--green); }
+  @keyframes usWave { 0% { opacity: .1; } 30% { opacity: 1; } 100% { opacity: .1; } }
+
+  .drop .outline { fill: none; stroke: var(--fc); stroke-width: 3; }
+  .drop #dropFill { fill: var(--fc); opacity: .55; transition: y .6s; }
+  .drop.up #dropFill { opacity: .9; }
+  .out.servo-presets { display: flex !important; gap: 6px; padding-top: 0; padding-left: 92px; }
+  .servo-presets .nm { display: none; }
+  .servo-presets .btn { flex: 1; white-space: nowrap; }
+
+  /* ---- 3차: 할 일 안내, 잘림, 목표선, 센서 이름 ---- */
+  .todo {
+    margin-top: 8px; padding: 8px 12px; border-radius: 8px; font-size: 17px; line-height: 1.45; font-weight: 500;
+    background: color-mix(in srgb, var(--sc, var(--gold)) 14%, var(--panel)); color: var(--text);
+    border-left: 4px solid var(--sc, var(--gold));
+  }
+  .todo b { color: var(--sct, var(--gold)); font-weight: 800; }
+  .todo-k { display: inline-block; font-size: 12px; font-weight: 800; margin-right: 8px; padding: 1px 8px; border-radius: 99px;
+    background: var(--sc, var(--gold)); color: #fff; vertical-align: 2px; }
+  #stateCard[data-s="light"] .todo-k { color: #1a1300; }
+  .state-desc { font-size: 13px; }
+  #stateCard[data-s="light"] .state-name, #stateCard[data-s="dial"] .state-name, #stateCard[data-s="hold"] .state-name { font-size: 30px; }
+
+  /* 센서 이름 크게 */
+  .sensor .sh span:first-child { font-size: 16.5px !important; font-weight: 800; color: var(--text); }
+  .sensor.focus .sh span:first-child { color: var(--fct); }
+
+  /* 잘림 방지: 센서 안 글자와 그림 크기를 화면 높이에 맞춤 */
+  .sensor .big { font-size: clamp(22px, calc(3.4vh + 2px), 38px) !important; }
+  .sensor .sub { margin-top: 2px; }
+  .sensor .ico, .lamp { width: clamp(44px, 6vh, 64px) !important; height: clamp(44px, 6vh, 64px) !important; }
+  .sensor .scale { margin-top: 10px; }
+
+  /* 목표선·현재값 표시를 굵고 진하게 */
+  .scale { height: 12px !important; }
+  #ldrThMark { background: var(--red) !important; width: 5px; top: -8px; bottom: -8px; border-radius: 2px; box-shadow: 0 0 0 2px var(--panel); }
+  .scale .tick { width: 3px; top: -5px; bottom: -5px; opacity: .8; }
+  #distMark { width: 6px; top: -8px; bottom: -8px; border-radius: 3px; box-shadow: 0 0 0 2px var(--panel); }
+  #sHold .scale .zone { border-width: 3px; }
+  #calibText { color: var(--text); }
+
+  /* ---- 4차: 설정 카드, 튜토리얼, 보정 팝업 ---- */
+  #tab-config { grid-template-columns: minmax(0, 1fr) !important; }
+  .presets { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .pcard { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 16px; height: auto; text-align: left; }
+  .pcard b { font-size: 18px; font-weight: 800; }
+  .pcard span { font: 600 14px var(--mono); color: var(--text); }
+  .pcard small { color: var(--muted); font-size: 12.5px; }
+  .pcard.demo { border: 2px solid var(--gold); background: var(--gold-soft); }
+  .pcard.demo b { color: var(--gold); }
+  .pcard em { position: absolute; top: 10px; right: 10px; font-style: normal; font-size: 11.5px; font-weight: 800; color: var(--on-gold); background: var(--gold); padding: 1px 8px; border-radius: 99px; }
+  #cfgRows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+  #cfgRows .cfg:last-of-type { border-bottom: 1px solid var(--line); }
+  @media (max-width: 1100px) { #cfgRows { grid-template-columns: 1fr; } .presets { grid-template-columns: 1fr 1fr; } }
+
+  .modal.intro { width: min(1040px, 100%); }
+  .intro .kicker { font: 700 12px var(--mono); letter-spacing: .12em; color: var(--red); }
+  .intro h2 { font-size: 34px !important; margin-top: 4px !important; }
+  .intro .story { font-size: 15.5px; line-height: 1.7; color: var(--text); margin: 10px 0 18px; }
+  .intro .hl-y { color: var(--c-y-text); } .intro .hl-b { color: var(--c-b); } .intro .hl-p { color: var(--c-p); }
+  .vs { display: grid; grid-template-columns: 1fr 56px 1fr; gap: 12px; align-items: stretch; }
+  .vs .side { border-radius: 12px; padding: 16px 18px; border: 2px solid var(--sc2); background: color-mix(in srgb, var(--sc2) 8%, var(--panel)); }
+  .vs .thief { --sc2: var(--c-y); }
+  .vs .guard { --sc2: var(--c-o); }
+  .vs h3 { margin: 0; font-size: 19px; font-weight: 800; }
+  .vs .thief h3 { color: var(--c-y-text); } .vs .guard h3 { color: var(--c-o); }
+  .vs .goal { font-weight: 700; margin: 4px 0 12px; }
+  .vs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 14.5px; line-height: 1.5; }
+  .vs li { display: flex; gap: 10px; align-items: flex-start; }
+  .vs li .n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--mono); color: #fff; background: var(--nc); }
+  .vs li .key { flex: none; }
+  .vsmark { display: grid; place-items: center; font: 900 26px var(--mono); color: var(--red); }
+  .intro-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+  .big-go { font-size: 17px; padding: 10px 22px; }
+
+  .calib-pop {
+    position: fixed; left: 50%; top: 68%; transform: translate(-50%, -50%) scale(.95); z-index: 40;
+    background: var(--panel); border: 2px solid var(--gold); border-radius: 14px; padding: 18px 26px; min-width: 380px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 4px; text-align: center;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .calib-pop.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .calib-pop b { font-size: 20px; font-weight: 800; color: var(--gold); }
+  .calib-pop span { color: var(--text); }
+  .calib-pop .cbar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; margin-top: 8px; }
+  .calib-pop .cbar i { display: block; height: 100%; width: 0; background: var(--gold); }
+  .calib-pop.done { border-color: var(--green); }
+  .calib-pop.done b { color: var(--green); }
+  .calib-pop.done .cbar i { background: var(--green); }
+
+  /* ---- 5차: 할 일 칸을 카드 전체 폭으로, 목표 범위 빨강 ---- */
+  #stateDo { margin: 10px 0 2px; font-size: 18px; }
+  #stateCard:has(#stateDo:not([hidden])) .state-desc { display: none; }
+  .todo b.cr { color: #dc2626; } .todo b.cg { color: #16a34a; } .todo b.cb { color: #2563eb; }
+  [data-theme="dark"] .todo b.cr { color: #f87171; } [data-theme="dark"] .todo b.cg { color: #4ade80; } [data-theme="dark"] .todo b.cb { color: #60a5fa; }
+  #sHold .scale .zone { border-color: var(--red) !important; background: color-mix(in srgb, var(--red) 18%, transparent) !important; }
+  #sHold .scale-l span:nth-child(2) { color: var(--red) !important; }
+  .us.ok .w, .us.ok .eye, .us.ok .body { stroke: var(--red); }
+  #distVal.inzone { color: var(--red); }
+
+  /* ---- 6차: 지금 단계를 숨쉬듯 강조 (센서 카드 + 단계 표시 원) ---- */
+  @keyframes focusBreath {
+    0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--fc) 14%, transparent); transform: scale(1); }
+    50%      { box-shadow: 0 0 0 10px color-mix(in srgb, var(--fc) 26%, transparent); transform: scale(1.012); }
+  }
+  .sensor.focus { animation: focusBreath 1.8s ease-in-out infinite; z-index: 1; }
+  .sensor.focus.pulse { animation: sensePulse .9s ease-out, focusBreath 1.8s ease-in-out infinite; }
+  @keyframes stepBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+  #stateCard .step.cur .n { animation: stepBreath 1.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .sensor.focus, #stateCard .step.cur .n { animation: none; } }
+
+  /* ---- 7차: 1단계 입력 진행, 상태 카드 압축 ---- */
+  .lprog { margin: 2px 0 2px; font-size: 14.5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .lprog b.cr { color: #dc2626; } .lprog b.cg { color: #16a34a; } .lprog b.cb { color: #2563eb; }
+  [data-theme="dark"] .lprog b.cr { color: #f87171; } [data-theme="dark"] .lprog b.cg { color: #4ade80; } [data-theme="dark"] .lprog b.cb { color: #60a5fa; }
+  .lprog .cnt { font-size: 20px; color: var(--text); }
+  .lprog .dots { display: inline-flex; gap: 4px; }
+  .lprog .dots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-2); }
+  .lprog .dots i.on { background: var(--text); border-color: var(--text); }
+  #stateDo { font-size: 16px; padding: 6px 12px; line-height: 1.45; margin-top: 6px; }
+  #stateCard .steps { margin-top: 8px; }
+  #stateCard { padding-bottom: 10px; }
+  #stateCard:has(#stateDo:not([hidden])) .state-name { font-size: 26px !important; }
+
+  /* ---- 8차 ---- */
+  .lprog[hidden] { display: none !important; }
+  .todo .go { display: inline-block; margin-left: 6px; padding: 1px 12px; border-radius: 99px; font-weight: 800;
+    background: var(--sc, var(--gold)); color: #fff; animation: stepBreath 1.4s ease-in-out infinite; }
+  .sensor .sub { font-size: 12.5px; }
+  #sLight .sb { gap: 14px; }
+  #sLight:has(#lightProg:not([hidden])) .sub { display: none; }
 </style>
 </head>
 <body>
@@ -822,6 +1058,7 @@
             <div class="k">경고</div>
             <div class="v"><span id="strikeNum">0</span><span style="color:var(--dim);font-size:18px"> / <span id="strikeMax">3</span></span></div>
             <div class="strikes" id="strikeDots"></div>
+            <div class="strike-hint" id="strikeHint"></div>
           </div>
           <div class="state-actions">
             <button class="btn primary" id="startBtn" disabled>게임 시작</button>
@@ -829,6 +1066,7 @@
           </div>
         </div>
       </div>
+      <div class="todo" id="stateDo" hidden></div>
       <div class="steps" id="steps">
         <div class="step" data-s="1"><span class="n">1</span>광신호 잠금</div><div class="line"></div>
         <div class="step" data-s="2"><span class="n">2</span>금고 다이얼</div><div class="line"></div>
@@ -850,11 +1088,16 @@
       <div class="fx-scan"></div>
       <div class="sensors">
         <div class="sensor" id="sLight">
-          <div class="sh"><span>광신호 · 조도센서</span><span>1단계</span></div>
+          <div class="sh"><span>광신호 · 조도센서</span><em class="chips"><b class="stat" id="stLight">연결 전</b><span>1단계</span></em></div>
           <div class="sb">
-            <div class="lamp" id="lamp"><i></i></div>
+            <div class="lamp" id="lamp"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true">
+              <g class="rays"><line x1="32" y1="3" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="61"/><line x1="3" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="61" y2="32"/><line x1="11.5" y1="11.5" x2="17.9" y2="17.9"/><line x1="46.1" y1="46.1" x2="52.5" y2="52.5"/><line x1="11.5" y1="52.5" x2="17.9" y2="46.1"/><line x1="46.1" y1="17.9" x2="52.5" y2="11.5"/></g>
+              <circle class="core" cx="32" cy="32" r="13"/>
+              <path class="xmark" d="M20 20L44 44M44 20L20 44"/>
+            </svg></div>
             <div class="grow">
               <div class="big" id="lightState">—</div>
+              <div class="lprog" id="lightProg" hidden></div>
               <div class="sub">조도 <span class="mono" id="ldrVal">—</span> · 판정선 <span class="mono" id="ldrTh">—</span></div>
               <div class="scale" id="ldrScale">
                 <div class="fill" id="ldrFill"></div>
@@ -868,7 +1111,7 @@
         </div>
 
         <div class="sensor" id="sDial">
-          <div class="sh"><span>금고 다이얼 · 가변저항</span><span>2단계</span></div>
+          <div class="sh"><span>금고 다이얼 · 가변저항</span><em class="chips"><b class="stat" id="stDial">연결 전</b><span>2단계</span></em></div>
           <div class="sb">
             <svg class="dial" viewBox="0 0 120 120" id="dialSvg">
               <circle cx="60" cy="60" r="56" fill="none" style="stroke:var(--line)" stroke-width="1"/>
@@ -885,11 +1128,19 @@
         </div>
 
         <div class="sensor" id="sHold">
-          <div class="sh"><span>손 높이 · 초음파 센서</span><span>3단계</span></div>
+          <div class="sh"><span>손 높이 · 초음파 센서</span><em class="chips"><b class="stat" id="stHold">연결 전</b><span>3단계</span></em></div>
           <div class="sb">
+            <svg class="ico us" id="usIco" viewBox="0 0 64 64" aria-hidden="true">
+              <path class="w w3" d="M10 20 Q32 0 54 20"/>
+              <path class="w w2" d="M16 25 Q32 11 48 25"/>
+              <path class="w w1" d="M22 30 Q32 22 42 30"/>
+              <rect class="body" x="6" y="36" width="52" height="22" rx="4"/>
+              <circle class="eye" cx="20" cy="47" r="7"/><circle class="eye" cx="44" cy="47" r="7"/>
+            </svg>
             <div class="grow">
               <div class="big" id="distVal">—</div>
               <div class="scale">
+                <div class="fill" id="distFill"></div>
                 <div class="zone" style="left:26.67%;width:23.33%" title="목표가 나오는 범위 80~150mm"></div>
                 <div class="mark" id="distMark" style="left:0" hidden></div>
               </div>
@@ -899,9 +1150,14 @@
         </div>
 
         <div class="sensor" id="sClimate">
-          <div class="sh"><span>온습도 · DHT22</span><span id="hintState">입김 힌트 사용 전</span></div>
+          <div class="sh"><span>온습도 · DHT22</span><em class="chips"><b class="stat" id="stClimate">연결 전</b><span id="hintState">입김 힌트 사용 전</span></em></div>
           <div class="sb" style="flex-direction:column;align-items:stretch;gap:0">
-            <div style="display:flex;gap:28px;margin-top:6px">
+            <div style="display:flex;gap:28px;margin-top:6px;align-items:center">
+              <svg class="ico drop" viewBox="0 0 64 64" aria-hidden="true">
+                <defs><clipPath id="dropClip"><path d="M32 5C32 5 13 28 13 40a19 19 0 0 0 38 0C51 28 32 5 32 5Z"/></clipPath></defs>
+                <rect id="dropFill" x="0" y="64" width="64" height="64" clip-path="url(#dropClip)"/>
+                <path class="outline" d="M32 5C32 5 13 28 13 40a19 19 0 0 0 38 0C51 28 32 5 32 5Z"/>
+              </svg>
               <div><div class="big" id="humVal">—</div><div class="sub">습도</div></div>
               <div><div class="big" id="tempVal">—</div><div class="sub">온도</div></div>
             </div>
@@ -954,10 +1210,10 @@
     <div class="panel">
       <div class="ph">게임 설정 <span class="r">SET_CONFIG (0x30)</span></div>
       <div class="presets">
-        <button class="btn sm" data-preset="demo">시연용 · 60초, 경고 3</button>
-        <button class="btn sm" data-preset="easy">쉬움 · 180초, 경고 5</button>
-        <button class="btn sm" data-preset="normal">보통 · 120초, 경고 3</button>
-        <button class="btn sm" data-preset="hard">어려움 · 90초, 경고 2</button>
+        <button class="btn pcard demo" data-preset="demo"><em>시연 추천</em><b>시연용</b><span>60초 · 경고 3회</span><small>처음 하는 사람도 1분 안에 한 판</small></button>
+        <button class="btn pcard" data-preset="easy"><b>쉬움</b><span>180초 · 경고 5회</span><small>천천히 규칙을 익힐 때</small></button>
+        <button class="btn pcard" data-preset="normal"><b>보통</b><span>120초 · 경고 3회</span><small>기본 난이도</small></button>
+        <button class="btn pcard" data-preset="hard"><b>어려움</b><span>90초 · 경고 2회</span><small>두 번 걸리면 끝</small></button>
       </div>
       <div id="cfgRows"></div>
       <div class="row-actions">
@@ -976,6 +1232,13 @@
         <span class="nm">서보</span>
         <input type="range" min="0" max="180" value="90" id="tServo">
         <span class="val" id="tServoV">90°</span>
+      </div>
+      <div class="out servo-presets">
+        <span class="nm"></span>
+        <button class="btn sm" data-deg="90">잠금 90°</button>
+        <button class="btn sm" data-deg="0">열림 0°</button>
+        <button class="btn sm" data-deg="45">45°</button>
+        <button class="btn sm" data-deg="180">180°</button>
       </div>
       <div class="out">
         <span class="nm">DC모터</span>
@@ -1083,6 +1346,49 @@
 <div class="fx-edge" id="fxEdge"></div>
 <div class="banner" id="banner"><b></b><span></span></div>
 
+<div class="modal-bg" id="intro">
+  <div class="modal intro" role="dialog" aria-labelledby="introTitle">
+    <div class="kicker">CASE FILE · 금고 328호</div>
+    <h2 id="introTitle">훔치거나, <i>막거나</i></h2>
+    <p class="story">자정의 박물관. 금고 <b>328호</b>에는 아무도 본 적 없는 보물이 잠들어 있다.
+      금고를 지키는 건 <b class="hl-y">광신호 잠금</b>, <b class="hl-b">금고 다이얼</b>, <b class="hl-p">동작감지 센서</b> 세 겹의 보안장치.
+      오늘 밤 한 명은 금고 앞에, 한 명은 관제실 CCTV 앞에 섰다.</p>
+    <div class="vs">
+      <div class="side thief">
+        <h3>도둑 · 금고 앞</h3>
+        <div class="goal">제한 시간 안에 세 장치를 풀고 금고를 열어라</div>
+        <ol>
+          <li><span class="n" style="--nc:var(--c-y);color:#1a1300">1</span><div>링에 4초 동안 <b>빨강·초록·파랑 묶음</b>이 나온다. 각 묶음의 칸 수가 비밀번호 세 자리 (빨강 2·초록 1·파랑 3 → <b>2-1-3</b>)</div></li>
+          <li><span class="n" style="--nc:var(--c-y);color:#1a1300">↳</span><div><b>빨강 → 초록 → 파랑 순서</b>로 한 자리씩, 그 수만큼 <b>손으로 빛을 가렸다 떼고</b> <b>SW2</b>로 확정. 숫자와 순서가 모두 맞아야 통과. 까먹으면 <b>SW1 = 다시 보기</b> (한 판에 한 번)</div></li>
+          <li><span class="n" style="--nc:var(--c-b)">2</span><div><b>다이얼</b>을 돌려 소리가 가장 높은 칸에서 멈추기 (막히면 입김)</div></li>
+          <li><span class="n" style="--nc:var(--c-p)">3</span><div><b>초음파 센서 위에 손</b>, 노란 칸이 가장 많은 높이에서 3초 버티기</div></li>
+        </ol>
+      </div>
+      <div class="vsmark">VS</div>
+      <div class="side guard">
+        <h3>경비원 · 관제실</h3>
+        <div class="goal">CCTV를 보며 경고 3번을 주거나 시간을 끌어라</div>
+        <ol>
+          <li><span class="key o">1</span><div><b>순찰</b> · 3초 감시. 그사이 움직이면 경고</div></li>
+          <li><span class="key b">2</span><div><b>비번 변경</b> · 1·2단계 정답을 바꿈</div></li>
+          <li><span class="key p">3</span><div><b>암흑</b> · 6초 동안 금고 링과 소리를 끔</div></li>
+        </ol>
+      </div>
+    </div>
+    <div class="intro-actions">
+      <button class="btn ghost" id="introRules">자세한 규칙 <span class="key n">H</span></button>
+      <button class="btn ghost" id="introClose">닫기 <span class="key n">Esc</span></button>
+      <button class="btn primary big-go" id="introGo">작전 개시 <span class="key n">Enter</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="calib-pop" id="calibPop" aria-live="polite">
+  <b id="calibPopT">광센서 보정 중</b>
+  <span id="calibPopS">LED와 조도센서 사이를 가리지 마세요</span>
+  <div class="cbar"><i id="calibPopBar"></i></div>
+</div>
+
 <div class="modal-bg" id="help">
   <div class="modal" role="dialog" aria-labelledby="helpTitle">
     <button class="btn sm x" id="helpClose">닫기</button>
@@ -1094,7 +1400,7 @@
         <h3>도둑 · 금고 앞</h3>
         <div class="goal">SW1을 누르면 시작<br>세 단계를 차례로 풀면 금고가 열립니다.</div>
         <ol>
-          <li><span class="n y" style="--nc: var(--c-y)">1</span><div><b><span class="hl-y">광신호 잠금</span> · 빛으로 비밀번호 입력</b><small>링에 나온 색 묶음 개수만큼 조도센서를 가렸다 떼기<br>SW2로 한 자리씩 확정, 모두 3자리</small></div></li>
+          <li><span class="n y" style="--nc: var(--c-y)">1</span><div><b><span class="hl-y">광신호 잠금</span> · 빛으로 비밀번호 입력</b><small>링에 나온 색 묶음 개수만큼 조도센서를 가렸다 떼기<br>빨강→초록→파랑 순서로 SW2로 한 자리씩 확정 · SW1 = 다시 보기 (1회)</small></div></li>
           <li><span class="n" style="--nc: var(--c-b)">2</span><div><b><span class="hl-b">금고 다이얼</span> · 정답 칸 찾기</b><small>정답에 가까울수록 소리가 높아짐, 정답 칸에서 1.5초 멈추기<br>온습도 센서에 입김을 불면 정답이 한 번 보임</small></div></li>
           <li><span class="n" style="--nc: var(--c-p)">3</span><div><b><span class="hl-p">동작감지 센서</span> · 손 높이 맞추기</b><small>초음파 센서 위에서 손을 목표 높이에 맞추기<br>링의 카운트다운이 끝날 때까지 3초 버티기</small></div></li>
         </ol>
@@ -1163,6 +1469,16 @@ const STATE_DESC = [
   '도둑이 손을 목표 높이에 맞춰 버티는 중입니다.',
   '도둑이 세 단계를 모두 통과했습니다. 도둑 승리.',
   '경고가 한도에 찼거나 시간이 끝났습니다. 경비원 승리.',
+];
+// 처음 하는 사람을 위한 "도둑이 지금 할 일" (상태 카드에 크게)
+const STATE_DO = [
+  '시작하면 링에 <b>4초 동안</b> <b class="cr">빨강</b> → <b class="cg">초록</b> → <b class="cb">파랑</b> 묶음이 나와요.<br>각 색의 <b>칸 수를 순서대로</b> 외우세요! <span class="go">준비되면 SW1</span>',
+  '곧 링에 비밀번호가 <b>4초만</b> 나와요. <b>링을 보세요!</b> (손은 센서에서 떼기)',
+  '<b class="cr">빨강</b> 칸 수 → <b class="cg">초록</b> 칸 수 → <b class="cb">파랑</b> 칸 수 순서로 한 자리마다 <b>그 수만큼 빛을 가렸다 떼고 SW2</b><br>까먹었으면 <b>SW1</b>로 비밀번호 <b>다시 보기</b> (한 판에 한 번)',
+  '<b>다이얼</b>을 천천히 돌려 틱 소리가 가장 높은 칸에서<br><b>링이 다 찰 때까지 멈추기</b> · 막히면 <b>입김</b>',
+  '<b>초음파 센서 앞에 손</b>을 대고<br>링의 노란 칸이 가장 많은 거리에서 <b>3초 버티기</b>',
+  '금고가 열렸어요! <b>SW1</b>을 누르면 처음으로',
+  '잡혔어요! <b>SW1</b>을 누르면 다시 도전',
 ];
 const CAUSE_NAME = ['경비원 조작', '도둑 조작', '자동 진행'];
 const REASON_NAME = { 1: '광신호 오입력', 2: '순찰에 적발', 3: '시간 초과' };
@@ -1375,7 +1691,7 @@ async function handshake() {
   if (!S.connected) return;
   S.pingAt = now();
   await send(CMD.PING);
-  await send(CMD.SET_STREAM, [1, 20]);       // 200ms마다 센서 값
+  await send(CMD.SET_STREAM, [1, 10]);       // 100ms마다 센서 값 (1단계 가림 횟수가 바로 보이도록)
   await send(CMD.GET_STATUS, [], { periodic: true });
   clearInterval(pollTimer);
   pollTimer = setInterval(() => {
@@ -1502,16 +1818,25 @@ function onPacket(cmd, d, raw) {
       feed(`광센서 보정 · 주변광 ${S.calib.amb}, LED광 ${S.calib.led}`, 'muted');
       break;
     case RSP.EVT_SWITCH:
-      feed(d[0] === 1 ? '도둑이 SW1(시작/리셋)을 눌렀습니다' : '도둑이 SW2(자리 확정)를 눌렀습니다', 'muted');
+      if (d[0] === 1 && S.state === ST_LIGHT && !(S.activeBits & 0x08)) {
+        // 1단계에서 SW1 = 도둑의 "비밀번호 다시 보기" (한 판에 한 번, 펌웨어가 3초 보여 줌)
+        feed('도둑이 비밀번호를 다시 봤습니다 (SW1, 한 판에 한 번)', 'hint', '힌트');
+        banner('비밀번호 다시 보기', '도둑이 링의 비밀번호를 3초 동안 다시 봤다', C('c-y'));
+        S.activeBits |= 0x08;
+      } else {
+        feed(d[0] === 1 ? '도둑이 SW1(시작/리셋)을 눌렀습니다' : '도둑이 SW2(자리 확정)를 눌렀습니다', 'muted');
+      }
       break;
     case RSP.SENSOR: {
       S.sensor = {
         pot: u16(d, 0), ldr: u16(d, 2), dist: u16(d, 4),
         temp: s16(d, 6), hum: s16(d, 8), blocked: d[10] === 1,
+        // 13바이트 펌웨어부터: 1단계 입력 중인 자리(0~2)와 그 자리에서 가린 횟수
+        lpos: d.length >= 13 ? d[11] : null, lcnt: d.length >= 13 ? d[12] : null,
       };
       if (S.sensor.hum > 0) {
         S.hum.push(S.sensor.hum / 10);
-        if (S.hum.length > 150) S.hum.shift();   // 200ms × 150 = 최근 30초
+        if (S.hum.length > 300) S.hum.shift();   // 100ms × 300 = 최근 30초
       }
       break;
     }
@@ -1547,7 +1872,14 @@ function guard(fn) {
 const useSkill = (cmd) => guard(() => send(cmd))();
 
 $('connectBtn').onclick = () => (S.connected ? disconnect() : connect());
-$('startBtn').onclick = guard(() => send(CMD.GAME_START));
+const startNow = guard(() => send(CMD.GAME_START));
+const intro = $('intro');
+const closeIntro = () => intro.classList.remove('on');
+$('startBtn').onclick = () => { intro.classList.add('on'); setTimeout(() => $('introGo').focus(), 50); };
+$('introGo').onclick = () => { closeIntro(); startNow(); };
+$('introClose').onclick = closeIntro;
+$('introRules').onclick = () => { closeIntro(); help.classList.add('on'); };
+intro.onclick = (e) => { if (e.target === intro) closeIntro(); };
 $('resetBtn').onclick = guard(() => send(CMD.GAME_RESET));
 $('skPatrol').onclick = () => useSkill(CMD.SKILL_PATROL);
 $('skRecode').onclick = () => useSkill(CMD.SKILL_RECODE);
@@ -1565,7 +1897,8 @@ $('helpClose').onclick = closeHelp;
 help.onclick = (e) => { if (e.target === help) closeHelp(); };
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closeHelp(); return; }
+  if (e.key === 'Escape') { closeHelp(); closeIntro(); return; }
+  if (intro.classList.contains('on')) { if (e.key === 'Enter') { e.preventDefault(); $('introGo').click(); } return; }
   if (e.target.matches('input, select, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'h' || e.key === 'H' || e.key === '?') { help.classList.contains('on') ? closeHelp() : openHelp(); return; }
   if (help.classList.contains('on')) return;
@@ -1639,6 +1972,15 @@ function onSlider(el, dev, label, fmt) {
   };
 }
 onSlider($('tServo'), 0, $('tServoV'), (v) => v + '°');
+// 서보는 드래그 대신 버튼으로도 (펌웨어의 잠금 90°, 열림 0°와 같은 값)
+document.querySelectorAll('.servo-presets button').forEach((b) => {
+  b.onclick = () => {
+    const v = Number(b.dataset.deg);
+    $('tServo').value = v;
+    $('tServoV').textContent = v + '°';
+    testOut(0, v);
+  };
+});
 onSlider($('tMotor'), 1);
 onSlider($('tBuzz'), 3);
 $('tMotorStop').onclick = () => { $('tMotor').value = 0; testOut(1, 0); };
@@ -2046,11 +2388,17 @@ function render() {
   $('rxDot').classList.toggle('on', S.connected && t - S.lastRx < 300);
   $('stateCard').dataset.s = !on ? '' : ['idle', 'calib', 'light', 'dial', 'hold', 'open', 'caught'][st] || '';
   if (!$('stateCard').dataset.s) delete $('stateCard').dataset.s;
+  $('stateDo').hidden = !(S.connected && on);
+  if (S.connected && on && $('stateDo').dataset.st !== String(st)) {
+    $('stateDo').dataset.st = String(st);
+    $('stateDo').innerHTML = '<span class="todo-k">도둑이 할 일</span>' + STATE_DO[st];
+  }
   $('stateDesc').textContent = !S.connected ? '[연결]을 눌러 금고(UNO)의 포트를 선택하세요.' : on ? STATE_DESC[st] : 'UNO가 재부팅되는 데 2초 정도 걸립니다.';
   if (!on || st === ST_IDLE) $('causeBadge').hidden = true;
   $('stateCard').classList.toggle('win', on && st === ST_OPEN);
   $('stateCard').classList.toggle('lose', on && st === ST_CAUGHT);
   $('startBtn').disabled = !(on && st === ST_IDLE);
+  calibPopup(on ? st : -1);
   $('resetBtn').disabled = !(on && st !== ST_IDLE);
 
   if (inStage) {
@@ -2073,6 +2421,9 @@ function render() {
     for (let i = 0; i < S.maxStrikes; i++) dots.appendChild(document.createElement('i'));
   }
   [...dots.children].forEach((d, i) => d.classList.toggle('on', on && i < S.strikes));
+  const left = S.maxStrikes - S.strikes;
+  $('strikeHint').textContent = !on ? '' : S.strikes === 0 ? '아직 안전' : left <= 0 ? '검거!' : left === 1 ? '한 번 더 걸리면 검거' : `${left}번 남음`;
+  $('strikeHint').className = 'strike-hint' + (on && left <= 1 ? ' last' : on && S.strikes > 0 ? ' some' : '');
 
   // 진행 단계
   const curStage = st === ST_LIGHT ? 1 : st === ST_DIAL ? 2 : st === ST_HOLD ? 3 : st === ST_OPEN ? 4 : 0;
@@ -2143,12 +2494,28 @@ function render() {
   document.querySelectorAll('#faults button').forEach((b) => { b.disabled = !S.connected || (b.dataset.f === 'cool' && !inStage); });
 }
 
+// 값이 눈에 띄게 바뀐 센서 카드를 잠깐 번쩍이게 한다
+const sensePrev = {};
+function sensed(id, key, val, minDelta) {
+  const prev = sensePrev[key];
+  sensePrev[key] = val;
+  if (prev === undefined || Math.abs(val - prev) < minDelta) return;
+  const el = $(id);
+  el.classList.remove('pulse');
+  void el.offsetWidth;            // 애니메이션 다시 시작
+  el.classList.add('pulse', 'live');
+  clearTimeout(el._liveT);
+  el._liveT = setTimeout(() => el.classList.remove('live'), 1200);
+}
+
 function renderSensors() {
   const s = S.sensor;
   if (!s) {
     ['lightState', 'ldrVal', 'ldrTh', 'potVal', 'distVal', 'humVal', 'tempVal'].forEach((id) => { $(id).textContent = '—'; });
     $('dialVal').innerHTML = '—<small>/ 32칸</small>';
-    $('lamp').classList.remove('lit');
+    $('lamp').classList.remove('lit', 'blocked');
+    ['stLight', 'stDial', 'stHold', 'stClimate'].forEach((id) => setStat(id, '', '연결 전'));
+    $('usIco').classList.remove('on', 'ok');
     $('ldrFill').style.width = '0';
     $('distMark').hidden = true;
     drawSpark();
@@ -2162,11 +2529,23 @@ function renderSensors() {
   if (S.state === ST_LIGHT) lit = !s.blocked;
   else lit = th !== null ? s.ldr >= th : null;
   $('lamp').classList.toggle('lit', lit === true);
+  $('lamp').classList.toggle('blocked', lit === false);
   $('lightState').textContent = lit === null ? '보정 전' : lit ? '빛 감지' : '가려짐';
   $('lightState').classList.toggle('blocked', lit === false);
+  // 1단계: 몇 번째 자리를 입력 중이고 몇 번 가렸는지
+  const showProg = S.state === ST_LIGHT && s.lpos !== null;
+  $('lightProg').hidden = !showProg;
+  if (showProg) {
+    const names = ['빨강', '초록', '파랑'], cls = ['cr', 'cg', 'cb'];
+    const p = Math.min(2, s.lpos);
+    const dots = Array.from({ length: Math.max(3, s.lcnt) }, (_, i) => `<i class="${i < s.lcnt ? 'on' : ''}"></i>`).join('');
+    const html = `<b class="${cls[p]}">${p + 1}번째 자리 · ${names[p]}</b> 가린 횟수 <b class="cnt">${s.lcnt}</b><span class="dots">${dots}</span>`;
+    if ($('lightProg').dataset.k !== `${p}/${s.lcnt}`) { $('lightProg').dataset.k = `${p}/${s.lcnt}`; $('lightProg').innerHTML = html; }
+  }
   $('ldrVal').textContent = s.ldr;
   $('ldrTh').textContent = th === null ? '—' : th;
   $('ldrFill').style.width = (s.ldr / 1023) * 100 + '%';
+  sensed('sLight', 'ldr', s.ldr, 8);
   const showCal = !!S.calib;
   $('ldrAmb').hidden = $('ldrLed').hidden = $('ldrThMark').hidden = !showCal;
   if (showCal) {
@@ -2183,16 +2562,24 @@ function renderSensors() {
   $('dialVal').innerHTML = `${notch}<small>/ 32칸</small>`;
   $('potVal').textContent = s.pot;
   $('dialHand').setAttribute('transform', `rotate(${(notch / 32) * 360} 60 60)`);
+  sensed('sDial', 'notch', notch, 1);
 
   // 거리
   if (s.dist === 0) {
     $('distVal').innerHTML = '측정 안 됨';
     $('distMark').hidden = true;
+    $('distFill').style.width = '0';
   } else {
     $('distVal').innerHTML = `${s.dist}<small>mm</small>`;
     $('distMark').hidden = false;
     $('distMark').style.left = Math.min(100, (s.dist / 300) * 100) + '%';
+    $('distFill').style.width = Math.min(100, (s.dist / 300) * 100) + '%';
+    sensed('sHold', 'dist', s.dist, 10);
   }
+  $('distVal').classList.toggle('none', s.dist === 0);
+  $('distVal').classList.toggle('inzone', s.dist >= 80 && s.dist <= 150);
+  $('usIco').classList.toggle('on', s.dist > 0);
+  $('usIco').classList.toggle('ok', s.dist >= 80 && s.dist <= 150);
 
   // 온습도 (값을 아직 못 읽었으면 0으로 옴)
   if (s.hum === 0 && s.temp === 0) {
@@ -2201,8 +2588,47 @@ function renderSensors() {
   } else {
     $('humVal').innerHTML = `${(s.hum / 10).toFixed(1)}<small>%</small>`;
     $('tempVal').innerHTML = `${(s.temp / 10).toFixed(1)}<small>℃</small>`;
+    sensed('sClimate', 'hum', s.hum, 5);
+    $('dropFill').setAttribute('y', String(64 - Math.min(100, s.hum / 10) * 0.6));
   }
+  // 센서 상태 칩: 이상 → 변화 → 정상 순서로 판단
+  const live = (id) => $(id).classList.contains('live');
+  const stat = (id, card, bad, badText, okText = '정상') =>
+    bad ? setStat(id, 'bad', badText) : live(card) ? setStat(id, 'chg', '변화 감지') : setStat(id, 'ok', okText);
+  stat('stLight', 'sLight', s.ldr <= 2 || s.ldr >= 1021, '배선 확인');
+  stat('stDial', 'sDial', false, '');
+  stat('stHold', 'sHold', s.dist === 0, '응답 없음', s.dist >= 80 && s.dist <= 150 ? '목표 범위' : '정상');
+  stat('stClimate', 'sClimate', s.hum === 0 && s.temp === 0, '읽기 실패');
+  $('dropFill').closest('svg').classList.toggle('up', live('sClimate'));
   drawSpark();
+}
+
+function setStat(id, cls, text) {
+  const el = $(id);
+  if (el.textContent !== text) el.textContent = text;
+  el.className = 'stat' + (cls ? ' ' + cls : '');
+}
+
+// 보정 진행 팝업: 보정 상태에 들어가면 0.8초 동안 막대가 차고, 결과(EVT_CALIB)를 잠깐 보여 줌
+let calibPrev = -1, calibHideT = 0;
+function calibPopup(st) {
+  const pop = $('calibPop');
+  if (st === ST_CALIBRATE && calibPrev !== ST_CALIBRATE) {
+    clearTimeout(calibHideT);
+    $('calibPopT').textContent = '광센서 보정 중';
+    $('calibPopS').textContent = 'LED와 조도센서 사이를 가리지 마세요';
+    const bar = $('calibPopBar');
+    bar.style.transition = 'none'; bar.style.width = '0';
+    void bar.offsetWidth;
+    bar.style.transition = 'width .8s linear'; bar.style.width = '100%';
+    pop.classList.add('on');
+  } else if (calibPrev === ST_CALIBRATE && st !== ST_CALIBRATE) {
+    $('calibPopT').textContent = '보정 완료';
+    $('calibPopS').textContent = S.calib ? `주변광 ${S.calib.amb} · LED광 ${S.calib.led} · 게임 시작!` : '게임 시작!';
+    pop.classList.add('done');
+    calibHideT = setTimeout(() => pop.classList.remove('on', 'done'), 1600);
+  }
+  calibPrev = st;
 }
 
 // 습도 그래프 (최근 30초). 입김을 불면 튀어 오르는 게 보인다.
@@ -2345,7 +2771,8 @@ const demo = {
     const ldr = blocked ? 30 + Math.round(Math.random() * 6) : 790 + Math.round(Math.random() * 10);
     const temp = 235, hum = Math.round(this.hum * 10);
     this.out(RSP.SENSOR, [this.pot >> 8, this.pot & 255, ldr >> 8, ldr & 255, this.dist >> 8, this.dist & 255,
-      temp >> 8, temp & 255, hum >> 8, hum & 255, blocked]);
+      temp >> 8, temp & 255, hum >> 8, hum & 255, blocked,
+      this.st === 2 ? Math.floor(Date.now() / 6000) % 3 : 0, this.st === 2 ? Math.floor(Date.now() / 1500) % 4 : 0]);
 
     // 가짜 진행: 일정 시간마다 단계 통과, 순찰 중에 가끔 적발
     if (this.st >= 2 && this.st <= 4) {
