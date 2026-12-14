@@ -14,12 +14,21 @@
 #include <DHT.h>
 
 static Servo servo;
+#if NEOPIXEL_RGBW
 static Adafruit_NeoPixel ring(NEOPIXEL_COUNT, PIN_NEOPIXEL, NEO_GRBW + NEO_KHZ800);  // RGBW 링
+#else
+static Adafruit_NeoPixel ring(NEOPIXEL_COUNT, PIN_NEOPIXEL, NEO_GRB + NEO_KHZ800);   // RGB 링
+#endif
 static DHT dht(PIN_DHT, DHT22);
 
 // 버튼 ISR이 세우는 플래그
 static volatile uint8_t  swFlags = 0;
 static volatile uint32_t lastPressMs[2] = {0, 0};
+// 손을 뗄 때도 접점이 튀면서 FALLING이 생겨 한 번 누른 게 두 번으로 잡혔다.
+// 그래서 한 번 받으면 잠그고(armed=false), 버튼이 50ms 이상 계속 떨어져 있어야 다시 받는다.
+static volatile bool armed[2] = {true, true};
+static uint32_t releasedSince[2] = {0, 0};
+const uint16_t RELEASE_STABLE_MS = 50;
 
 // update()가 주기적으로 읽어 둔 센서 값. 게임 코드는 이 값만 쓴다.
 static uint16_t potVal = 0, ldrVal = 0, distVal = 0;
@@ -36,7 +45,8 @@ static uint32_t lastRingMs = 0;
 // 버튼 ISR: 채터링 제거 후 플래그만 세우고, 처리는 loop()의 game_update()에서 한다.
 static void onStartPressed() {
   uint32_t now = millis();
-  if (now - lastPressMs[0] > DEBOUNCE_MS) {
+  if (armed[0] && now - lastPressMs[0] > DEBOUNCE_MS) {
+    armed[0] = false;
     lastPressMs[0] = now;
     swFlags |= SW_START;
   }
@@ -44,7 +54,8 @@ static void onStartPressed() {
 
 static void onConfirmPressed() {
   uint32_t now = millis();
-  if (now - lastPressMs[1] > DEBOUNCE_MS) {
+  if (armed[1] && now - lastPressMs[1] > DEBOUNCE_MS) {
+    armed[1] = false;
     lastPressMs[1] = now;
     swFlags |= SW_CONFIRM;
   }
@@ -106,8 +117,22 @@ void hw_init() {
 }
 
 // 센서별로 주기가 달라서 각각 millis()로 따로 관리 (delay 없음)
+// 버튼이 떨어진 채로 50ms 유지되면 다음 누름을 받을 수 있게 다시 연다
+static void rearmButtons(uint32_t now) {
+  const uint8_t pins[2] = { PIN_SW_START, PIN_SW_CONFIRM };
+  for (uint8_t i = 0; i < 2; i++) {
+    if (digitalRead(pins[i]) == HIGH) {                 // 풀업이라 떼면 HIGH
+      if (releasedSince[i] == 0) releasedSince[i] = now | 1;
+      else if (!armed[i] && now - releasedSince[i] >= RELEASE_STABLE_MS) armed[i] = true;
+    } else {
+      releasedSince[i] = 0;
+    }
+  }
+}
+
 void hw_update() {
   uint32_t now = millis();
+  rearmButtons(now);
 
   if (now - lastAdcMs >= ADC_PERIOD_MS) {
     lastAdcMs = now;
@@ -220,12 +245,26 @@ bool hw_ringDue() { return millis() - lastRingMs >= 30; }
 
 void hw_ringClear() { ring.clear(); }
 
+// RGB 링에는 흰색 LED가 없으므로 흰색 값을 R·G·B에 더해서 낸다
+static uint8_t addSat(uint8_t a, uint8_t b) {
+  uint16_t s = (uint16_t)a + b;
+  return s > 255 ? 255 : (uint8_t)s;
+}
+
+static uint32_t ringColor(uint8_t r, uint8_t g, uint8_t b, uint8_t w) {
+#if NEOPIXEL_RGBW
+  return ring.Color(r, g, b, w);
+#else
+  return ring.Color(addSat(r, w), addSat(g, w), addSat(b, w));
+#endif
+}
+
 void hw_ringPixel(uint8_t i, uint8_t r, uint8_t g, uint8_t b, uint8_t w) {
-  ring.setPixelColor(i % NEOPIXEL_COUNT, ring.Color(r, g, b, w));   // 16 이상은 한 바퀴 돌아서
+  ring.setPixelColor(i % NEOPIXEL_COUNT, ringColor(r, g, b, w));   // 링 칸 수를 넘으면 한 바퀴 돌아서
 }
 
 void hw_ringFill(uint8_t r, uint8_t g, uint8_t b, uint8_t w) {
-  ring.fill(ring.Color(r, g, b, w));
+  ring.fill(ringColor(r, g, b, w));
 }
 
 void hw_ringShow() {

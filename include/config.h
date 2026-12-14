@@ -38,7 +38,10 @@ const uint32_t UART_BAUD = 19200;
 
 // === 장치 설정 ===
 
-const uint8_t  NEOPIXEL_COUNT      = 16;   // 링 LED 개수
+const uint8_t  NEOPIXEL_COUNT      = 12;   // 링 LED 개수 (키트의 두 링: 12칸 RGB, 16칸 RGBW)
+// 링 종류: 흰색 LED가 따로 있는 RGBW 링이면 1, 일반 RGB 링이면 0.
+// 잘못 고르면 데이터가 3바이트/4바이트로 어긋나 점 위치와 색이 뒤섞인다.
+#define NEOPIXEL_RGBW 0
 const uint8_t  NEOPIXEL_BRIGHTNESS = 40;   // 밝기 0~255 (너무 밝으면 전류가 많이 흐름)
 const uint8_t  SERVO_LOCK_DEG      = 90;   // 걸쇠 잠김 각도
 const uint8_t  SERVO_OPEN_DEG      = 0;    // 걸쇠 열림 각도
@@ -64,7 +67,8 @@ const uint16_t CALIB_PHASE_MS = 400;   // LED 끈 채로 0.4초, 켠 채로 0.4�
 
 // 1단계 광신호 해킹
 const uint8_t  LIGHT_DIGITS       = 3;     // 비밀번호 자릿수
-const uint8_t  LIGHT_MAX_DIGIT    = 4;     // 각 자리는 1~4 (링 16칸에 3자리가 다 들어가도록)
+// 각 자리의 최댓값: 세 묶음 + 사이 빈칸 2개가 링 한 바퀴에 들어가도록 (12칸 → 1~3, 16칸 → 1~4)
+const uint8_t  LIGHT_MAX_DIGIT    = (NEOPIXEL_COUNT - (LIGHT_DIGITS - 1)) / LIGHT_DIGITS;
 const uint8_t  LIGHT_MAX_COUNT    = 9;     // 한 자리에서 셀 수 있는 최대 횟수
 const uint16_t LIGHT_SHOW_MS      = 4000;  // 비밀번호를 보여 주는 시간
 const uint16_t LIGHT_MIN_BLOCK_MS = 60;    // 이 시간 이상 가려야 1번으로 셈 (손 떨림 무시)
@@ -75,6 +79,7 @@ const uint8_t  DIAL_NOTCHES     = 32;    // 다이얼 눈금 수 (가변저항 0
 const uint16_t DIAL_HOLD_MS     = 1500;  // 정답에서 이만큼 멈춰 있어야 통과
 const int16_t  BREATH_DELTA_X10 = 40;    // 습도가 4.0%p 오르면 입김으로 판정
 const uint16_t HINT_SHOW_MS     = 3000;  // 입김 힌트를 보여 주는 시간
+const uint16_t REPLAY_SHOW_MS   = 3000;  // 1단계에서 SW1로 비밀번호를 다시 보여 주는 시간 (한 판에 한 번)
 
 // 3단계 동작감지
 const uint16_t HOLD_MIN_MM = 80;    // 목표 높이 범위 8~15cm (매 판 무작위)
