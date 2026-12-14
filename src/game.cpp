@@ -35,7 +35,7 @@ static uint16_t ldrAmbient = 0;      // LED를 껐을 때 밝기 (주변광)
 static uint16_t ldrLit = 0;          // LED를 켰을 때 밝기
 static uint16_t ldrThreshold = 0;    // 이 값보다 어두우면 "가렸다"고 판단
 
-static uint8_t  code[LIGHT_DIGITS];  // 비밀번호. 각 자리 1~4
+static uint8_t  code[LIGHT_DIGITS];  // 비밀번호. 각 자리 1~LIGHT_MAX_DIGIT
 static uint8_t  codePos = 0;         // 지금 입력하는 자리 (0, 1, 2)
 static uint8_t  coverCount = 0;      // 지금 자리에서 빛을 가린 횟수
 static uint32_t codeShowEndMs = 0;   // 비밀번호를 이 시각까지 보여 줌
@@ -55,6 +55,7 @@ static uint32_t dialHoldStartMs = 0;
 static int16_t  humStart = 0;        // 2단계 시작할 때 습도 (입김 판정 기준)
 static bool     humStartSet = false;
 static bool     hintUsed = false;    // 입김 힌트는 한 판에 한 번
+static bool     replayUsed = false;  // 1단계 비밀번호 다시 보기도 한 판에 한 번
 static uint32_t hintEndMs = 0;
 
 // === 3단계: 손 높이 ===
@@ -98,8 +99,12 @@ static uint32_t nextNoteMs = 0;
 
 // 경고: "부웅"
 static const Note SND_STRIKE[] = { {300, 400} };
-// 마지막 기회 경고: "부웅 부웅 부우웅"
-static const Note SND_LAST_CHANCE[] = { {300, 180}, {0, 80}, {300, 180}, {0, 80}, {250, 400} };
+// 마지막 기회 경고: 두 음을 35ms씩 빠르게 오가며 "덜덜덜" 떨다가 낮게 "부우웅"
+static const Note SND_LAST_CHANCE[] = {
+  {330, 35}, {294, 35}, {330, 35}, {294, 35}, {330, 35}, {294, 35}, {330, 35}, {294, 35},
+  {330, 35}, {294, 35}, {330, 35}, {294, 35}, {330, 35}, {294, 35}, {330, 35}, {294, 35},
+  {0, 60}, {247, 450},
+};
 // 광신호 한 자리 맞춤: "띠링"
 static const Note SND_DIGIT_OK[] = { {1400, 60}, {0, 30}, {1900, 80} };
 // 단계 통과: 올라가는 세 음
@@ -205,6 +210,7 @@ static void changeState(GameState next, uint8_t cause) {
     case ST_CALIBRATE:
       strikes = 0;
       hintUsed = false;
+      replayUsed = false;
       clearSkills();
       hw_laser(false);                     // 먼저 LED를 끈 상태의 밝기를 잰다
       hw_statusLed(true);
@@ -214,7 +220,7 @@ static void changeState(GameState next, uint8_t cause) {
     case ST_STAGE_LIGHT:
       hw_laser(true);
       for (uint8_t i = 0; i < LIGHT_DIGITS; i++) {
-        code[i] = random(1, LIGHT_MAX_DIGIT + 1);   // 1~4
+        code[i] = random(1, LIGHT_MAX_DIGIT + 1);   // 1~LIGHT_MAX_DIGIT
       }
       codePos = 0;
       coverCount = 0;
@@ -497,15 +503,20 @@ static void runVault() {
   if (millis() - stateStartMs >= VAULT_SPIN_MS) hw_motor(0);   // 턴테이블은 4초만
 }
 
+static uint16_t sirenHz = 0;   // 지금 내고 있는 사이렌 주파수 (0이면 꺼짐)
+
 static void runCaught() {
   uint32_t t = millis() - stateStartMs;
   if (t >= SIREN_MS) {
-    hw_silence();
+    if (sirenHz != 0) { hw_silence(); sirenHz = 0; }
     return;
   }
-  // 0.3초마다 800Hz ↔ 1400Hz 번갈아 → 사이렌
-  if ((t / 300) % 2 == 0) hw_tone(800);
-  else                    hw_tone(1400);
+  // 경찰차 사이렌: 1.2초 동안 650Hz → 1535Hz로 올라갔다 다시 내려옴.
+  // 10ms마다 15Hz씩 바꾸고, 값이 바뀔 때만 레지스터를 건드린다.
+  uint16_t step = (t / 10) % 120;                  // 0~119
+  uint16_t up   = (step < 60) ? step : 119 - step;  // 0~59~0
+  uint16_t hz   = 650 + up * 15;
+  if (hz != sirenHz) { hw_tone(hz); sirenHz = hz; }
 }
 
 // === NeoPixel 링 그리기 (30ms마다) ===
@@ -560,8 +571,8 @@ static void drawRing() {
     if (patrolWatching) {                          // 순찰 중: 빨간 점이 돎 → 움직이지 말 것
       uint8_t p = (now / 60) % NEOPIXEL_COUNT;
       hw_ringPixel(p, 255, 0, 0);
-      hw_ringPixel(p + 15, 80, 0, 0);
-      hw_ringPixel(p + 14, 20, 0, 0);
+      hw_ringPixel(p + NEOPIXEL_COUNT - 1, 80, 0, 0);   // 바로 뒤 칸 (한 바퀴 돌아서)
+      hw_ringPixel(p + NEOPIXEL_COUNT - 2, 20, 0, 0);
       hw_ringShow();
       return;
     }
@@ -593,8 +604,9 @@ static void drawRing() {
       if (dialHolding) {
         drawCountdown(now - dialHoldStartMs, DIAL_HOLD_MS);
       } else {
-        if (isBefore(hintEndMs)) hw_ringPixel(dialAnswer / 2, 0, 150, 0);   // 입김 힌트: 정답 위치 초록
-        hw_ringPixel(currentNotch() / 2, 120, 120, 0, 60);                  // 지금 다이얼 위치
+        // 다이얼 32칸을 링 칸 수에 맞춰 줄여서 표시
+        if (isBefore(hintEndMs)) hw_ringPixel(dialAnswer * NEOPIXEL_COUNT / DIAL_NOTCHES, 0, 150, 0);   // 입김 힌트: 정답 위치 초록
+        hw_ringPixel(currentNotch() * NEOPIXEL_COUNT / DIAL_NOTCHES, 120, 120, 0, 60);                  // 지금 다이얼 위치
       }
       break;
 
@@ -606,7 +618,7 @@ static void drawRing() {
         uint16_t d = hw_distMm();
         if (d == 0) break;
         uint16_t err = distance(d, holdTarget);
-        uint8_t lit = (err >= 160) ? 0 : NEOPIXEL_COUNT - err / 10;
+        uint8_t lit = (err >= NEOPIXEL_COUNT * 10U) ? 0 : NEOPIXEL_COUNT - err / 10;
         for (uint8_t i = 0; i < lit; i++) hw_ringPixel(i, 150, 80, 0);
       }
       break;
@@ -653,6 +665,12 @@ void game_update() {
   if (buttons & SW_START) {
     if (state == ST_IDLE) game_start(CAUSE_SWITCH);
     else if (state == ST_VAULT_OPEN || state == ST_CAUGHT) game_reset(CAUSE_SWITCH);
+    // 1단계 중이면 도둑의 힌트: 비밀번호를 한 번 더 보여 줌 (한 판에 한 번, 이미 보여 주는 중이면 무시)
+    else if (state == ST_STAGE_LIGHT && !replayUsed && !isBefore(codeShowEndMs)) {
+      replayUsed = true;
+      codeShowEndMs = millis() + REPLAY_SHOW_MS;
+      hw_beep(1800, 60);
+    }
   }
 
   if (inStage()) {
@@ -816,6 +834,13 @@ uint8_t game_testOutput(uint8_t device, uint8_t v) {
   return ERR_OK;
 }
 
+// 대시보드가 "몇 번째 자리, 몇 번 가렸는지"를 보여 줄 수 있게 내보냄 (1단계가 아니면 0, 0)
+void game_lightProgress(uint8_t* digit, uint8_t* count) {
+  bool on = (state == ST_STAGE_LIGHT);
+  *digit = on ? codePos : 0;
+  *count = on ? coverCount : 0;
+}
+
 bool game_laserBlockedNow() {
   return state == ST_STAGE_LIGHT && isCovered();
 }
@@ -844,6 +869,7 @@ void game_fillStatus(uint8_t out[8]) {
   if (patrolOn)              active |= 0x01;          // 순찰 중
   if (isBefore(darkEndMs))   active |= 0x02;          // 암흑 중
   if (hintUsed)              active |= 0x04;          // 입김 힌트 썼음
+  if (replayUsed)            active |= 0x08;          // 비밀번호 다시 보기 썼음
 
   out[0] = state;
   out[1] = stage;

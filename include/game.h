@@ -43,4 +43,5 @@ uint8_t game_testOutput(uint8_t device, uint8_t value);
 
 void game_fillStatus(uint8_t out[8]);   // STATUS 패킷 내용 채우기
 bool game_laserBlockedNow();            // 1단계에서 지금 빛이 가려져 있는지
+void game_lightProgress(uint8_t* digit, uint8_t* count);   // 1단계 입력 중인 자리(0~2)와 가린 횟수
 

@@ -228,13 +228,14 @@ void proto_streamTick() {
   int16_t  temp = hw_tempX10();
   int16_t  hum  = hw_humX10();
 
-  uint8_t d[11];
+  uint8_t d[13];
   d[0] = pot >> 8;   d[1] = pot;
   d[2] = ldr >> 8;   d[3] = ldr;
   d[4] = dist >> 8;  d[5] = dist;
   d[6] = temp >> 8;  d[7] = temp;
   d[8] = hum >> 8;   d[9] = hum;
   d[10] = game_laserBlockedNow() ? 1 : 0;   // 대시보드 CCTV에 "빛 가려짐" 표시용
-  proto_sendPacket(RSP_SENSOR, d, 11);
+  game_lightProgress(&d[11], &d[12]);       // 1단계: 입력 중인 자리, 그 자리에서 가린 횟수
+  proto_sendPacket(RSP_SENSOR, d, 13);
 }
 

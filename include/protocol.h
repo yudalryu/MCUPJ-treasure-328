@@ -38,7 +38,7 @@ const uint8_t EVT_STRIKE = 0x92;  // 경고 [사유, 누적 횟수]
 const uint8_t EVT_STAGE  = 0x93;  // 단계 통과 [단계 번호]
 const uint8_t EVT_HINT   = 0x94;  // 입김 힌트 사용 [습도 상승×10 (2)]
 const uint8_t EVT_CALIB  = 0x95;  // 광센서 보정 결과 [주변광(2), LED광(2)]
-const uint8_t RSP_SENSOR = 0xA0;  // 센서 스트림 (11바이트)
+const uint8_t RSP_SENSOR = 0xA0;  // 센서 스트림 (13바이트)
 const uint8_t RSP_STATUS = 0xB0;  // 상태 (8바이트). 켜질 때 한 번 자동으로 보냄
 
 // NAK 오류 코드
