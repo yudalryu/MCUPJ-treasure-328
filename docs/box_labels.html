@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>TREASURE 328 상자 라벨 (A4)</title>
+<style>
+@page{size:A4;margin:10mm}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#1b1b1b}
+.page{width:190mm;min-height:277mm;margin:0 auto;page-break-after:always}
+.hint{font-size:10pt;color:#666;margin:0 0 4mm}
+.cut{border:1px dashed #999;padding:2mm;margin-bottom:4mm}
+.banner{background:#141414;color:#f2c14e;height:42mm;display:flex;flex-direction:column;justify-content:center;align-items:center;border:3mm solid #f2c14e;position:relative}
+.banner b{font-size:44pt;letter-spacing:6px;font-family:Consolas,monospace}
+.banner span{font-size:14pt;color:#eee;margin-top:2mm}
+.stripe{height:6mm;background:repeating-linear-gradient(45deg,#f2c14e 0 6mm,#141414 6mm 12mm)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.tag{border:1.2mm solid #141414;border-radius:3mm;padding:4mm;text-align:center;background:#fff}
+.tag .n{display:inline-block;width:14mm;height:14mm;line-height:14mm;border-radius:50%;background:#141414;color:#f2c14e;font-size:20pt;font-weight:bold}
+.tag h3{margin:2mm 0 1mm;font-size:18pt}
+.tag p{margin:0;font-size:11pt;color:#444}
+.red{border-color:#c62828}.red .n{background:#c62828;color:#fff}
+.green{border-color:#2e7d32}.green .n{background:#2e7d32;color:#fff}
+.blue{border-color:#1565c0}.blue .n{background:#1565c0;color:#fff}
+.door{height:78mm;background:#2b2b2b;color:#f2c14e;border:3mm solid #f2c14e;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dial{width:30mm;height:30mm;border-radius:50%;border:2.5mm solid #f2c14e;display:flex;align-items:center;justify-content:center;font-size:12pt;color:#fff;margin-bottom:3mm}
+.door b{font-size:26pt;letter-spacing:4px}
+.door span{font-size:11pt;color:#ccc;margin-top:1mm}
+.small{display:flex;gap:4mm}
+.small .tag{flex:1}
+.sw{font-size:22pt;font-weight:bold}
+</style></head><body>
+
+<div class="page">
+<p class="hint">TREASURE 328 상자 라벨 · A4 2장 · 점선을 따라 잘라 풀칠하세요. 인쇄할 때 "배경 그래픽" 옵션을 켜세요.</p>
+
+<div class="cut"><div class="stripe"></div>
+<div class="banner"><b>TREASURE&nbsp;328</b><span>훔치거나, 막거나 · 박물관 지하 금고</span></div>
+<div class="stripe"></div></div>
+<p class="hint">↑ 뚜껑 뒤쪽 가장자리 (노트북 쪽에서 잘 보이게)</p>
+
+<div class="grid">
+<div class="cut"><div class="tag red"><div class="n">1</div><h3>광신호 잠금</h3><p>링의 빨강 → 초록 → 파랑 칸 수만큼<br>빛을 가렸다 떼고 SW2</p></div></div>
+<div class="cut"><div class="tag green"><div class="n">2</div><h3>금고 다이얼</h3><p>소리가 높아질수록 정답에 가까움<br>정답에서 1.5초 멈추기</p></div></div>
+<div class="cut"><div class="tag blue"><div class="n">3</div><h3>동작 감지</h3><p>센서 위 목표 높이에서<br>손을 3초 유지 ↑</p></div></div>
+<div class="cut"><div class="tag"><div class="n">?</div><h3>입김 힌트</h3><p>여기에 후~ 불면<br>다이얼 정답이 한 번 보임 (1회)</p></div></div>
+</div>
+
+<div class="small">
+<div class="cut" style="flex:1"><div class="tag"><div class="sw">SW1</div><p>시작 · 다시 보기 · 다음 판</p></div></div>
+<div class="cut" style="flex:1"><div class="tag"><div class="sw">SW2</div><p>한 자리 확정</p></div></div>
+</div>
+</div>
+
+<div class="page">
+<p class="hint">앞면 금고 문 (10 × 8cm 문에 맞게 잘라 붙이기) · 경고 띠 (상자 옆면 둘레)</p>
+<div class="cut" style="width:110mm;margin:0 auto 4mm">
+<div class="door"><div class="dial">328</div><b>VAULT</b><span>AUTHORIZED PERSONNEL ONLY</span></div></div>
+
+<div class="cut"><div class="stripe"></div></div>
+<div class="cut"><div class="stripe"></div></div>
+<div class="cut"><div class="stripe"></div></div>
+<div class="cut"><div class="stripe"></div></div>
+
+<div class="grid">
+<div class="cut"><div class="tag" style="background:#141414;color:#fff;border-color:#f2c14e"><h3 style="color:#f2c14e">경비원 관제실</h3><p style="color:#ddd">PC 대시보드 · 키보드 1 순찰 · 2 비번 변경 · 3 암흑</p></div></div>
+<div class="cut"><div class="tag red"><h3>경광등</h3><p>경비원 승리 시 점등 (릴레이)</p></div></div>
+</div>
+</div>
+</body></html>
