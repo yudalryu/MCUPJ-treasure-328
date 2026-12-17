@@ -108,6 +108,8 @@ python tools/heist_cli.py COM5
 | 코드 체계도 | [코드 체계도](docs/ARCHITECTURE.md) | 파일·함수 구성, ISR과 loop()의 관계, 상태 전이(FSM), 강의 기법 사용 위치 |
 | 사용 설명서 | [사용 설명서](docs/USER_GUIDE.md) | 준비물, 업로드 방법, PC 프로그램 실행, 조작 순서, 문제 해결 |
 
+**제출한 결과보고서 PDF**: [결과보고서_202201665_TREASURE328.pdf](docs/결과보고서_202201665_TREASURE328.pdf) (31쪽, 작품 사진과 PC 프로그램 실행 화면 포함)
+
 ## 폴더 구성
 
 ```
